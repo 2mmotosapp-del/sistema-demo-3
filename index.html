@@ -1,0 +1,1588 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotoFlow CRM</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+:root{
+  --primary:#1a6b3a;--primary-d:#145c30;--primary-soft:rgba(26,107,58,.09);--primary-light:#e8f5ee;
+  --accent:#22894a;--success:#10b981;--success-soft:rgba(16,185,129,.08);
+  --warning:#f59e0b;--warning-soft:rgba(245,158,11,.08);
+  --danger:#ef4444;--danger-soft:rgba(239,68,68,.08);
+  --purple:#8b5cf6;--purple-soft:rgba(139,92,246,.08);
+  --info:#0ea5e9;--info-soft:rgba(14,165,233,.08);
+  --sidebar:#111827;--bg:#f3f4f6;--surface:#fff;--border:#e5e7eb;
+  --text:#111827;--muted:#6b7280;--light:#9ca3af;
+  --r:10px;--r2:14px;--sh:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --sh2:0 4px 16px rgba(0,0,0,.08);--sh3:0 10px 40px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* SIDEBAR */
+.sb{width:260px;background:var(--sidebar);height:100vh;position:fixed;left:0;top:0;z-index:100;display:flex;flex-direction:column;transition:.3s}
+.sb.col{width:68px}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sb-logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;box-shadow:0 3px 10px rgba(26,107,58,.4)}
+.sb-logo-text{overflow:hidden;white-space:nowrap}
+.sb-logo-text strong{display:block;color:#fff;font-size:.95rem;font-weight:800;letter-spacing:-.3px}
+.sb-logo-text span{display:block;color:rgba(255,255,255,.35);font-size:.62rem;text-transform:uppercase;letter-spacing:1px;margin-top:1px}
+.sb-body{flex:1;overflow-y:auto;padding:12px 10px;scrollbar-width:none}
+.sb-body::-webkit-scrollbar{display:none}
+.sb-sec{font-size:.58rem;font-weight:700;color:rgba(255,255,255,.22);text-transform:uppercase;letter-spacing:1.5px;padding:10px 8px 4px;white-space:nowrap;overflow:hidden}
+.sb.col .sb-sec{opacity:0}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:8px 10px;color:rgba(255,255,255,.48);border:none;background:none;border-radius:8px;cursor:pointer;font-size:.84rem;font-weight:500;width:100%;text-align:left;transition:.18s;white-space:nowrap;position:relative;text-decoration:none}
+.nav-btn:hover{color:rgba(255,255,255,.88);background:rgba(255,255,255,.06)}
+.nav-btn.on{color:#fff;background:rgba(26,107,58,.25);font-weight:600}
+.nav-btn.on::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--primary);border-radius:0 3px 3px 0}
+.nav-btn .ms{font-size:19px;opacity:.7;flex-shrink:0}
+.nav-btn.on .ms,.nav-btn:hover .ms{opacity:1}
+.nav-btn .nav-lbl{overflow:hidden}
+.sb.col .nav-btn{justify-content:center;padding:10px}
+.sb.col .nav-btn .nav-lbl{display:none}
+.sb.col .nav-btn::before{display:none}
+.sb-foot{padding:10px;border-top:1px solid rgba(255,255,255,.06)}
+.sb-toggle{position:absolute;top:22px;right:-12px;width:24px;height:24px;background:#1f2937;border:1px solid rgba(255,255,255,.1);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);z-index:101;transition:.2s}
+.sb-toggle:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.sb-toggle .ms{font-size:15px;transition:.3s}
+.sb.col .sb-toggle .ms{transform:rotate(180deg)}
+.mob-btn{display:none;position:fixed;top:14px;left:12px;z-index:200;width:40px;height:40px;background:var(--sidebar);border:none;border-radius:var(--r);color:#fff;cursor:pointer;align-items:center;justify-content:center}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;backdrop-filter:blur(3px)}
+
+/* TOPBAR */
+.tb{position:fixed;top:0;right:0;left:260px;height:62px;background:rgba(243,244,246,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 24px;transition:.3s}
+.sb.col~.tb{left:68px}
+.tb-title h5{font-size:.96rem;font-weight:700;color:var(--text);margin:0;letter-spacing:-.3px}
+.tb-title small{font-size:.7rem;color:var(--muted)}
+.tb-right{display:flex;align-items:center;gap:10px}
+.demo-tag{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;padding:3px 11px;border-radius:20px;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;animation:glow 2.5s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(26,107,58,.4)}50%{box-shadow:0 0 0 5px rgba(26,107,58,0)}}
+.user-pill{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:5px 12px;display:flex;align-items:center;gap:8px;box-shadow:var(--sh)}
+.user-av{width:28px;height:28px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#fff}
+
+/* MAIN */
+.main{margin-left:260px;padding:24px;padding-top:86px;min-height:100vh;transition:.3s}
+.sb.col~.main{margin-left:68px}
+.page{display:none}
+.page.on{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--surface);border-radius:var(--r2);border:1px solid var(--border);box-shadow:var(--sh)}
+.card-pad{padding:20px}
+.kpi{background:var(--surface);border-radius:var(--r2);padding:18px;border:1px solid var(--border);box-shadow:var(--sh);transition:.25s;position:relative;overflow:hidden}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.kpi-icon{width:42px;height:42px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.kpi-icon .ms{font-size:22px}
+.kpi-num{font-size:1.55rem;font-weight:800;color:var(--text);letter-spacing:-.8px;margin:4px 0}
+.kpi-lbl{font-size:.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.kpi-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+
+/* SECTION HEADER */
+.sec-h{font-size:.92rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px;margin-bottom:14px}
+.sec-h .ms{font-size:20px;color:var(--primary)}
+
+/* TABLE */
+.tbl{font-size:.84rem;width:100%;border-collapse:collapse}
+.tbl thead th{background:var(--bg);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:10px 14px;border-bottom:2px solid var(--border);white-space:nowrap;text-align:left}
+.tbl tbody td{padding:10px 14px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.tbl tbody tr:hover{background:rgba(26,107,58,.025)}
+.tbl tbody tr:last-child td{border-bottom:none}
+
+/* BTN */
+.btn-g{display:inline-flex;align-items:center;gap:6px;background:var(--primary);color:#fff;border:none;padding:9px 18px;border-radius:var(--r);font-size:.84rem;font-weight:600;cursor:pointer;transition:.2s}
+.btn-g:hover{background:var(--primary-d);transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,107,58,.3)}
+.btn-g .ms{font-size:18px}
+.btn-o{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--primary);border:1.5px solid var(--primary);padding:7px 15px;border-radius:var(--r);font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s}
+.btn-o:hover{background:var(--primary);color:#fff}
+.btn-sm{padding:5px 12px;font-size:.78rem;border-radius:8px}
+.btn-gray{background:#f3f4f6;color:var(--text);border:1.5px solid var(--border);padding:7px 15px;border-radius:var(--r);font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:5px}
+.btn-gray:hover{background:#e5e7eb}
+.btn-danger{background:var(--danger);color:#fff;border:none;padding:7px 15px;border-radius:var(--r);font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:5px}
+
+/* BADGE */
+.bd{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.68rem;font-weight:700;letter-spacing:.3px}
+.bd-ok{background:var(--success-soft);color:#059669}
+.bd-warn{background:var(--warning-soft);color:#d97706}
+.bd-err{background:var(--danger-soft);color:#dc2626}
+.bd-info{background:var(--info-soft);color:#0284c7}
+.bd-gray{background:#f1f5f9;color:var(--muted)}
+.bd-purple{background:var(--purple-soft);color:var(--purple)}
+.bd-primary{background:var(--primary-soft);color:var(--primary)}
+
+/* FORM */
+.form-ctrl{width:100%;border:1.5px solid var(--border);border-radius:var(--r);padding:9px 13px;font-size:.86rem;font-family:inherit;background:var(--surface);color:var(--text);transition:.2s;outline:none}
+.form-ctrl:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,107,58,.1)}
+.form-lbl{display:block;font-size:.76rem;font-weight:600;color:var(--muted);margin-bottom:5px}
+.form-grp{margin-bottom:14px}
+
+/* AVATAR */
+.av{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.73rem;flex-shrink:0}
+
+/* MODAL */
+.modal-backdrop.show{opacity:.5}
+.modal-content{border:none;border-radius:16px;overflow:hidden;box-shadow:var(--sh3)}
+.modal-header-dark{background:linear-gradient(135deg,#111827,#1f2937);padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+.modal-header-dark h5{color:#fff;font-size:.95rem;font-weight:700;margin:0;display:flex;align-items:center;gap:8px}
+.modal-header-dark h5 .ms{font-size:20px}
+.close-btn{background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+.close-btn:hover{background:rgba(255,255,255,.2)}
+
+/* STAT BAR */
+.stat-bar{background:linear-gradient(135deg,#111827,#1f2937);border-radius:var(--r2);padding:14px 20px;display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:10px}
+.si{text-align:center;padding:4px 14px}
+.si+.si{border-left:1px solid rgba(255,255,255,.08)}
+.si small{display:block;color:rgba(255,255,255,.4);font-size:.65rem;margin-bottom:2px}
+.si strong{color:#fff;font-size:1.1rem;font-weight:700}
+
+/* RANK BAR */
+.rank-bar{height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin-top:8px}
+.rank-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:3px}
+
+/* TIMELINE / STEPS */
+.steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.step-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;border:2px solid transparent;transition:.4s}
+.step-dot.done{background:var(--success-soft);color:var(--success);border-color:var(--success)}
+.step-dot.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary);animation:pulse-ring 1.5s infinite}
+.step-dot.wait{background:#f1f5f9;color:var(--light);border-color:#e5e7eb}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(26,107,58,.3)}50%{box-shadow:0 0 0 6px rgba(26,107,58,0)}}
+.step-line{flex:1;height:1px;background:var(--border);min-width:16px}
+
+/* BOLETO STYLES */
+.blto{font-family:'Courier New',monospace;font-size:.81rem;color:#111;background:#fff;border:1.5px solid #ccc;max-width:800px;margin:0 auto}
+.blto-hd{display:flex;align-items:center;padding:8px 14px;border-bottom:2.5px solid #CC0000}
+.blto-logo{padding-right:12px;border-right:2px solid #CC0000;margin-right:12px}
+.blto-logo strong{display:block;font-size:1.05rem;font-weight:900;color:#CC0000;line-height:1}
+.blto-logo .stripe{height:3px;background:linear-gradient(90deg,#CC0000 60%,#FFCC00 60%);margin-top:2px;border-radius:1px}
+.blto-bank{font-size:.95rem;font-weight:700;color:#333;padding-right:12px;border-right:2px solid #CC0000;margin-right:12px}
+.blto-via{flex:1;font-size:.7rem;font-weight:700;color:#444;text-transform:uppercase;letter-spacing:.5px}
+.blto-linha{font-size:.62rem;font-weight:700;color:#444;text-align:right}
+.blto-g1{display:grid;grid-template-columns:1fr 108px 108px 152px;border-bottom:1px solid #ccc}
+.blto-g2{display:grid;grid-template-columns:1fr 260px;border-bottom:1px solid #ccc}
+.blto-g3{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #ccc}
+.blto-pix{display:grid;grid-template-columns:1fr 100px;border-bottom:1px solid #ccc}
+.blto-cell{padding:7px 13px;border-right:1px solid #ccc}
+.blto-cell:last-child{border-right:none}
+.blto-cell .lbl{font-size:.55rem;color:#777;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.blto-cell .val{font-size:.84rem;font-weight:600;color:#111}
+.blto-cell .val.red{color:#CC0000;font-size:.95rem}
+.blto-cell .val.sm{font-size:.76rem}
+.blto-cut{padding:3px 14px;text-align:center;font-size:.58rem;color:#bbb;letter-spacing:1.5px;border-bottom:2px dashed #ccc}
+.blto-bars{padding:10px 14px;text-align:center}
+.blto-bars .lbl{font-size:.58rem;color:#888;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+
+/* PAGINATION */
+.pg{display:flex;gap:4px;align-items:center}
+.pg-btn{width:30px;height:30px;border-radius:7px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:.78rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.18s}
+.pg-btn:hover{border-color:var(--primary);color:var(--primary)}
+.pg-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* SEARCH */
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:7px 13px;transition:.2s}
+.search-box:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,107,58,.08)}
+.search-box input{border:none;outline:none;font-size:.84rem;font-family:inherit;color:var(--text);background:transparent;width:100%}
+.search-box .ms{font-size:18px;color:var(--light);flex-shrink:0}
+
+/* ALERT */
+.alrt{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:var(--r);font-size:.84rem}
+.alrt-ok{background:var(--success-soft);color:#064e3b;border-left:4px solid var(--success)}
+.alrt-warn{background:var(--warning-soft);color:#78350f;border-left:4px solid var(--warning)}
+.alrt-err{background:var(--danger-soft);color:#7f1d1d;border-left:4px solid var(--danger)}
+.alrt .ms{font-size:20px;margin-top:1px;flex-shrink:0}
+
+/* RESPONSIVE */
+@media(max-width:992px){
+  .mob-btn{display:flex}
+  .sb{transform:translateX(-100%)}
+  .sb.mob-open{transform:translateX(0)}
+  .overlay.show{display:block}
+  .main{margin-left:0!important;padding:12px;padding-top:74px}
+  .tb{left:0!important;padding-left:58px}
+  .sb-toggle{display:none}
+}
+@media(max-width:576px){
+  .kpi-num{font-size:1.2rem}
+  .user-pill{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeMob()"></div>
+
+<!-- MOBILE BTN -->
+<button class="mob-btn" onclick="toggleMob()"><span class="material-symbols-outlined ms">menu</span></button>
+
+<!-- SIDEBAR -->
+<nav class="sb" id="sb">
+  <div class="sb-toggle" onclick="toggleCol()"><span class="material-symbols-outlined ms">chevron_left</span></div>
+  <div class="sb-logo">
+    <div class="sb-logo-icon">🏍</div>
+    <div class="sb-logo-text"><strong>MotoFlow CRM</strong><span>Sistema de Gestão</span></div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Principal</div>
+    <button class="nav-btn on" onclick="goPage('dashboard',this,'Dashboard','Visão geral do sistema')"><span class="material-symbols-outlined ms">dashboard</span><span class="nav-lbl">Dashboard</span></button>
+    <button class="nav-btn" onclick="goPage('financeiro',this,'Menu Financeiro','Painel financeiro e fluxo de caixa')"><span class="material-symbols-outlined ms">monitoring</span><span class="nav-lbl">Menu Financeiro</span></button>
+    <div class="sb-sec">Operações</div>
+    <button class="nav-btn" onclick="goPage('clientes',this,'Clientes','Cadastro e gestão de clientes')"><span class="material-symbols-outlined ms">group</span><span class="nav-lbl">Clientes</span></button>
+    <button class="nav-btn" onclick="goPage('estoque',this,'Entrada / Estoque','Veículos disponíveis')"><span class="material-symbols-outlined ms">two_wheeler</span><span class="nav-lbl">Entrada / Estoque</span></button>
+    <button class="nav-btn" onclick="goPage('vendas',this,'Venda / Saída','Histórico de vendas')"><span class="material-symbols-outlined ms">point_of_sale</span><span class="nav-lbl">Venda / Saída</span></button>
+    <button class="nav-btn" onclick="goPage('oficina',this,'Oficina','Ordens de serviço')"><span class="material-symbols-outlined ms">build</span><span class="nav-lbl">Oficina</span></button>
+    <div class="sb-sec">Financeiro</div>
+    <button class="nav-btn" onclick="goPage('boletos',this,'Boletos','Emissão e controle de boletos')"><span class="material-symbols-outlined ms">receipt_long</span><span class="nav-lbl">Boletos</span></button>
+    <button class="nav-btn" onclick="goPage('contratos',this,'Contratos','Contratos e financiamentos')"><span class="material-symbols-outlined ms">edit_document</span><span class="nav-lbl">Contratos</span></button>
+    <button class="nav-btn" onclick="goPage('relatorios',this,'Relatórios','Indicadores e análises')"><span class="material-symbols-outlined ms">bar_chart</span><span class="nav-lbl">Relatórios</span></button>
+    <div class="sb-sec">Equipe</div>
+    <button class="nav-btn" onclick="goPage('vendedores',this,'Vendedores','Ranking e metas')"><span class="material-symbols-outlined ms">emoji_events</span><span class="nav-lbl">Vendedores</span></button>
+  </div>
+  <div class="sb-foot">
+    <button class="nav-btn" style="color:rgba(239,68,68,.8)" onclick="Swal.fire({title:'Sair do sistema?',text:'Você será desconectado.',icon:'question',showCancelButton:true,confirmButtonColor:'#1a6b3a',cancelButtonText:'Cancelar',confirmButtonText:'Sair'})"><span class="material-symbols-outlined ms">logout</span><span class="nav-lbl">Sair</span></button>
+  </div>
+</nav>
+
+<!-- TOPBAR -->
+<header class="tb" id="tb">
+  <div class="tb-title">
+    <h5 id="pg-title">Dashboard</h5>
+    <small id="pg-sub">Visão geral do sistema</small>
+  </div>
+  <div class="tb-right">
+    <span class="demo-tag">🎯 DEMO</span>
+    <div class="user-pill">
+      <div class="user-av">A</div>
+      <span style="font-weight:600;font-size:.84rem">Administrador</span>
+      <span class="bd bd-primary" style="font-size:.6rem">admin</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main" id="main">
+
+<!-- ============================================================ DASHBOARD -->
+<div id="page-dashboard" class="page on">
+  <div class="row g-3 mb-4">
+    <div class="col-12">
+      <div class="sec-h"><span class="material-symbols-outlined ms">payments</span>Painel de Boletos</div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="kpi" style="border-left:4px solid #7c3aed">
+        <div class="kpi-icon" style="background:#ede9fe;color:#7c3aed"><span class="material-symbols-outlined ms">account_balance_wallet</span></div>
+        <div class="kpi-lbl">Total em Aberto</div>
+        <div class="kpi-num">R$ 804.310</div>
+        <div class="kpi-sub"><strong>880</strong> boletos pendentes</div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="kpi" style="border-left:4px solid var(--info)">
+        <div class="kpi-icon" style="background:var(--info-soft);color:var(--info)"><span class="material-symbols-outlined ms">event_upcoming</span></div>
+        <div class="kpi-lbl">A Vencer no Mês</div>
+        <div class="kpi-num">R$ 20.483</div>
+        <div class="kpi-sub"><strong>19</strong> boletos — Mar/2026</div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="kpi" style="border-left:4px solid var(--danger)">
+        <div class="kpi-icon" style="background:var(--danger-soft);color:var(--danger)"><span class="material-symbols-outlined ms">warning</span></div>
+        <div class="kpi-lbl">Vencidos</div>
+        <div class="kpi-num">R$ 3.486</div>
+        <div class="kpi-sub"><strong>4</strong> boletos atrasados</div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="kpi" style="border-left:4px solid var(--success)">
+        <div class="kpi-icon" style="background:var(--success-soft);color:var(--success)"><span class="material-symbols-outlined ms">check_circle</span></div>
+        <div class="kpi-lbl">Recebidos no Mês</div>
+        <div class="kpi-num">R$ 4.221</div>
+        <div class="kpi-sub"><strong>6</strong> pagos em Mar/2026</div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="kpi" style="border-left:4px solid #f97316">
+        <div class="kpi-icon" style="background:#fff7ed;color:#f97316"><span class="material-symbols-outlined ms">pending_actions</span></div>
+        <div class="kpi-lbl">A Receber (Em Dia)</div>
+        <div class="kpi-num">R$ 800.823</div>
+        <div class="kpi-sub"><strong>876</strong> dentro do prazo</div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="kpi" style="border-left:4px solid #10b981">
+        <div class="kpi-icon" style="background:var(--success-soft);color:var(--success)"><span class="material-symbols-outlined ms">date_range</span></div>
+        <div class="kpi-lbl">A Receber em 30 Dias</div>
+        <div class="kpi-num">R$ 34.084</div>
+        <div class="kpi-sub"><strong>33</strong> boletos próximos</div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="stat-bar">
+        <div class="si"><small>Total Boletos</small><strong>880</strong></div>
+        <div class="si"><small>Em Dia</small><strong style="color:#36d399">876</strong></div>
+        <div class="si"><small>Vencidos</small><strong style="color:#f87171">4</strong></div>
+        <div class="si"><small>Pagos Mês</small><strong style="color:#34d399">6</strong></div>
+        <div class="si"><small>Taxa Recebimento</small><strong style="color:#fbbf24">99.5%</strong></div>
+        <div class="si"><button class="btn-o btn-sm" style="color:#fff;border-color:rgba(255,255,255,.3)" onclick="goPage('boletos',document.querySelectorAll('.nav-btn')[7],'Boletos','Emissão e controle de boletos')">Ver Boletos →</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+      <div class="kpi"><div class="kpi-icon" style="background:var(--primary-soft);color:var(--primary)"><span class="material-symbols-outlined ms">inventory_2</span></div><div class="kpi-lbl">Em Estoque</div><div class="kpi-num">47</div><div class="kpi-sub">veículos disponíveis</div></div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="kpi"><div class="kpi-icon" style="background:var(--success-soft);color:var(--success)"><span class="material-symbols-outlined ms">shopping_cart</span></div><div class="kpi-lbl">Vendidas no Mês</div><div class="kpi-num">28</div><div class="kpi-sub">unidades — Mar/2026</div></div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="kpi"><div class="kpi-icon" style="background:#ede9fe;color:var(--purple)"><span class="material-symbols-outlined ms">group</span></div><div class="kpi-lbl">Total Clientes</div><div id="dash-total-clientes" class="kpi-num">342</div><div class="kpi-sub">cadastrados</div></div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="kpi"><div class="kpi-icon" style="background:var(--warning-soft);color:var(--warning)"><span class="material-symbols-outlined ms">payments</span></div><div class="kpi-lbl">Faturamento Mês</div><div class="kpi-num">R$ 187.400</div><div class="kpi-sub">Mar/2026</div></div>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card card-pad">
+        <div class="sec-h"><span class="material-symbols-outlined ms">trending_up</span>Faturamento — Últimos 6 Meses</div>
+        <canvas id="ch-vendas" height="110"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card card-pad">
+        <div class="sec-h"><span class="material-symbols-outlined ms">build</span>O.S. Abertas</div>
+        <div id="dash-os-list"></div>
+        <button class="btn-o w-100 mt-3" onclick="goPage('oficina',document.querySelectorAll('.nav-btn')[6],'Oficina','Ordens de serviço')">Ver todas as O.S.</button>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card card-pad">
+        <div class="sec-h"><span class="material-symbols-outlined ms">two_wheeler</span>Estoque Recente</div>
+        <table class="tbl">
+          <thead><tr><th>Placa</th><th>Modelo</th><th>Ano</th><th>Valor</th></tr></thead>
+          <tbody id="dash-estoque"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card card-pad">
+        <div class="sec-h"><span class="material-symbols-outlined ms">receipt_long</span>Últimas Vendas</div>
+        <table class="tbl">
+          <thead><tr><th>Data</th><th>Cliente</th><th>Veículo</th><th>Valor</th></tr></thead>
+          <tbody id="dash-vendas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ FINANCEIRO -->
+<div id="page-financeiro" class="page">
+  <div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6"><div class="kpi" style="border-left:4px solid var(--success)"><div class="kpi-lbl">Receita do Mês</div><div class="kpi-num" style="color:var(--success)">R$ 212.450</div><div class="kpi-sub">+14% vs fevereiro</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="kpi" style="border-left:4px solid var(--danger)"><div class="kpi-lbl">Despesas do Mês</div><div class="kpi-num" style="color:var(--danger)">R$ 84.310</div><div class="kpi-sub">aluguel, salários, fornec.</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="kpi" style="border-left:4px solid var(--primary)"><div class="kpi-lbl">Lucro Líquido</div><div class="kpi-num" style="color:var(--primary)">R$ 128.140</div><div class="kpi-sub">margem 60,3%</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="kpi" style="border-left:4px solid var(--warning)"><div class="kpi-lbl">Ticket Médio</div><div class="kpi-num">R$ 7.587</div><div class="kpi-sub">28 vendas no mês</div></div></div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-8"><div class="card card-pad"><div class="sec-h"><span class="material-symbols-outlined ms">show_chart</span>Fluxo de Caixa — Mar/2026</div><canvas id="ch-fluxo" height="110"></canvas></div></div>
+    <div class="col-lg-4"><div class="card card-pad"><div class="sec-h"><span class="material-symbols-outlined ms">donut_large</span>Receita por Canal</div><canvas id="ch-canal" height="200"></canvas></div></div>
+  </div>
+  <div class="card card-pad">
+    <div class="sec-h"><span class="material-symbols-outlined ms">receipt</span>Movimentações Recentes</div>
+    <table class="tbl">
+      <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>10/03/2026</td><td>Venda Honda CB 500F — Rafael Alves</td><td><span class="bd bd-ok">Venda</span></td><td><span class="bd bd-ok">Entrada</span></td><td style="color:var(--success);font-weight:700">+R$ 38.900,00</td></tr>
+        <tr><td>09/03/2026</td><td>Aluguel galpão — Mar/2026</td><td><span class="bd bd-gray">Despesa</span></td><td><span class="bd bd-err">Saída</span></td><td style="color:var(--danger);font-weight:700">-R$ 8.500,00</td></tr>
+        <tr><td>08/03/2026</td><td>Folha de pagamento</td><td><span class="bd bd-gray">RH</span></td><td><span class="bd bd-err">Saída</span></td><td style="color:var(--danger);font-weight:700">-R$ 32.400,00</td></tr>
+        <tr><td>07/03/2026</td><td>Venda Honda CG 160 — Lucas Pereira</td><td><span class="bd bd-ok">Venda</span></td><td><span class="bd bd-ok">Entrada</span></td><td style="color:var(--success);font-weight:700">+R$ 14.990,00</td></tr>
+        <tr><td>05/03/2026</td><td>Venda Kawasaki Ninja 400 — Mariana Santos</td><td><span class="bd bd-ok">Venda</span></td><td><span class="bd bd-ok">Entrada</span></td><td style="color:var(--success);font-weight:700">+R$ 34.500,00</td></tr>
+        <tr><td>04/03/2026</td><td>Compra peças — Fornecedora JM</td><td><span class="bd bd-warn">Compra</span></td><td><span class="bd bd-err">Saída</span></td><td style="color:var(--danger);font-weight:700">-R$ 12.800,00</td></tr>
+        <tr><td>02/03/2026</td><td>Seguro frota anual</td><td><span class="bd bd-gray">Despesa</span></td><td><span class="bd bd-err">Saída</span></td><td style="color:var(--danger);font-weight:700">-R$ 4.800,00</td></tr>
+        <tr><td>01/03/2026</td><td>Recebimento boleto — Carla Barbosa</td><td><span class="bd bd-primary">Boleto</span></td><td><span class="bd bd-ok">Entrada</span></td><td style="color:var(--success);font-weight:700">+R$ 4.375,00</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ CLIENTES -->
+<div id="page-clientes" class="page">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div><div class="sec-h mb-0"><span class="material-symbols-outlined ms">group</span>Clientes</div><small class="text-muted" id="cli-count-lbl">342 clientes cadastrados</small></div>
+    <button class="btn-g" onclick="openModalCliente()"><span class="material-symbols-outlined ms">person_add</span>Novo Cliente</button>
+  </div>
+  <div class="card card-pad">
+    <div class="row g-2 mb-3">
+      <div class="col-md-5">
+        <div class="search-box"><span class="material-symbols-outlined ms">search</span><input type="text" id="cli-search" placeholder="Buscar por nome, CPF ou telefone..." oninput="filterClientes()"></div>
+      </div>
+      <div class="col-md-3">
+        <select class="form-ctrl" id="cli-filter-status" onchange="filterClientes()">
+          <option value="">Todos os Status</option>
+          <option value="Ativo">Ativo</option>
+          <option value="Inativo">Inativo</option>
+          <option value="Irregular">Irregular</option>
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <select class="form-ctrl" id="cli-filter-cidade" onchange="filterClientes()">
+          <option value="">Todas as Cidades</option>
+          <option>Goiânia/GO</option>
+          <option>Aparecida de Goiânia/GO</option>
+          <option>Brasília/DF</option>
+          <option>Anápolis/GO</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="tbl">
+        <thead><tr><th>Cliente</th><th>CPF</th><th>Telefone</th><th>Cidade</th><th>Contratos</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="cli-tbody"></tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+      <small class="text-muted" id="cli-showing"></small>
+      <div class="pg" id="cli-pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ ESTOQUE -->
+<div id="page-estoque" class="page">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div><div class="sec-h mb-0"><span class="material-symbols-outlined ms">inventory_2</span>Entrada / Estoque</div><small class="text-muted" id="est-count-lbl">47 veículos em estoque</small></div>
+    <button class="btn-g" onclick="openModalVeiculo()"><span class="material-symbols-outlined ms">add</span>Entrada de Veículo</button>
+  </div>
+  <div class="card card-pad">
+    <div class="row g-2 mb-3">
+      <div class="col-md-4"><div class="search-box"><span class="material-symbols-outlined ms">search</span><input type="text" id="est-search" placeholder="Placa, modelo..." oninput="filterEstoque()"></div></div>
+      <div class="col-md-3">
+        <select class="form-ctrl" id="est-filter-marca" onchange="filterEstoque()">
+          <option value="">Todas as Marcas</option>
+          <option>Honda</option><option>Yamaha</option><option>Kawasaki</option><option>Suzuki</option><option>BMW</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select class="form-ctrl" id="est-filter-status" onchange="filterEstoque()">
+          <option value="">Todos os Status</option>
+          <option>Disponível</option><option>Reservado</option><option>Vendido</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="tbl">
+        <thead><tr><th>Placa</th><th>Veículo</th><th>Ano</th><th>Km</th><th>Custo</th><th>Venda</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="est-tbody"></tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+      <small class="text-muted" id="est-showing"></small>
+      <div class="pg" id="est-pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ VENDAS -->
+<div id="page-vendas" class="page">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div><div class="sec-h mb-0"><span class="material-symbols-outlined ms">point_of_sale</span>Venda / Saída</div><small class="text-muted">28 vendas em Mar/2026</small></div>
+    <button class="btn-g" onclick="openModalVenda()"><span class="material-symbols-outlined ms">add</span>Registrar Venda</button>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--success)"><div class="kpi-lbl">Vendas Mês</div><div class="kpi-num">28</div><div class="kpi-sub">unidades</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--primary)"><div class="kpi-lbl">Faturamento</div><div class="kpi-num">R$ 187.400</div><div class="kpi-sub">Mar/2026</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--warning)"><div class="kpi-lbl">Ticket Médio</div><div class="kpi-num">R$ 6.693</div><div class="kpi-sub">por venda</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--purple)"><div class="kpi-lbl">Financiadas</div><div class="kpi-num">16</div><div class="kpi-sub">57% das vendas</div></div></div>
+  </div>
+  <div class="card card-pad">
+    <table class="tbl">
+      <thead><tr><th>Data</th><th>Cliente</th><th>Veículo</th><th>Vendedor</th><th>Pagamento</th><th>Valor</th><th>Status</th></tr></thead>
+      <tbody id="vendas-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ OFICINA -->
+<div id="page-oficina" class="page">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div><div class="sec-h mb-0"><span class="material-symbols-outlined ms">build</span>Oficina — Ordens de Serviço</div><small class="text-muted" id="os-count-lbl">14 O.S. abertas</small></div>
+    <button class="btn-g" onclick="openModalOS()"><span class="material-symbols-outlined ms">add</span>Abrir O.S.</button>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--warning)"><div class="kpi-lbl">Abertas</div><div class="kpi-num" id="os-abertas">14</div><div class="kpi-sub">em andamento</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--danger)"><div class="kpi-lbl">Ag. Peça</div><div class="kpi-num">5</div><div class="kpi-sub">aguardando peças</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--success)"><div class="kpi-lbl">Concluídas/Mês</div><div class="kpi-num">22</div><div class="kpi-sub">Mar/2026</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--primary)"><div class="kpi-lbl">Faturamento Oficina</div><div class="kpi-num">R$ 18.430</div><div class="kpi-sub">Mar/2026</div></div></div>
+  </div>
+  <div class="card card-pad">
+    <table class="tbl">
+      <thead><tr><th>O.S.</th><th>Veículo</th><th>Cliente</th><th>Mecânico</th><th>Tipo</th><th>Abertura</th><th>Status</th><th>Valor</th><th>Ações</th></tr></thead>
+      <tbody id="os-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ BOLETOS -->
+<div id="page-boletos" class="page">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div><div class="sec-h mb-0"><span class="material-symbols-outlined ms">receipt_long</span>Boletos</div><small class="text-muted">Bradesco 237-2 — Emissão e controle</small></div>
+    <button class="btn-g" onclick="openGerarBoleto()"><span class="material-symbols-outlined ms">add</span>Gerar Boleto</button>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid #7c3aed"><div class="kpi-lbl" style="color:#7c3aed">Total em Aberto</div><div class="kpi-num">R$ 804.310</div><div class="kpi-sub">880 boletos</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--danger)"><div class="kpi-lbl text-danger">Vencidos</div><div class="kpi-num">R$ 3.486</div><div class="kpi-sub">4 boletos</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--success)"><div class="kpi-lbl" style="color:var(--success)">Pagos no Mês</div><div class="kpi-num">R$ 4.221</div><div class="kpi-sub">6 boletos</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid #10b981"><div class="kpi-lbl" style="color:#10b981">A Receber 30 dias</div><div class="kpi-num">R$ 34.084</div><div class="kpi-sub">33 boletos</div></div></div>
+  </div>
+  <div class="card card-pad">
+    <div class="row g-2 mb-3">
+      <div class="col-md-4"><div class="search-box"><span class="material-symbols-outlined ms">search</span><input type="text" id="bol-search" placeholder="Cliente ou nosso número..." oninput="filterBoletos()"></div></div>
+      <div class="col-md-3"><select class="form-ctrl" id="bol-filter" onchange="filterBoletos()"><option value="">Todos os Status</option><option>Pendente</option><option>Pago</option><option>Vencido</option></select></div>
+    </div>
+    <div class="table-responsive">
+      <table class="tbl">
+        <thead><tr><th>Nosso Nº</th><th>Cliente</th><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>Atraso</th><th>Ações</th></tr></thead>
+        <tbody id="bol-tbody"></tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+      <small class="text-muted" id="bol-showing"></small>
+      <div class="pg" id="bol-pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ CONTRATOS -->
+<div id="page-contratos" class="page">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div><div class="sec-h mb-0"><span class="material-symbols-outlined ms">edit_document</span>Contratos</div><small class="text-muted">284 contratos ativos</small></div>
+    <button class="btn-g" onclick="Swal.fire({title:'Novo Contrato',html:'<p class=text-muted>Um novo contrato é gerado automaticamente ao registrar uma venda parcelada.</p>',icon:'info',confirmButtonColor:'#1a6b3a'})"><span class="material-symbols-outlined ms">add</span>Novo Contrato</button>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--primary)"><div class="kpi-lbl">Ativos</div><div class="kpi-num">284</div><div class="kpi-sub">vigentes</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--success)"><div class="kpi-lbl">Quitados/Mês</div><div class="kpi-num">8</div><div class="kpi-sub">Mar/2026</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--danger)"><div class="kpi-lbl">Em Atraso</div><div class="kpi-num">12</div><div class="kpi-sub">com parcela vencida</div></div></div>
+    <div class="col-md-3"><div class="kpi" style="border-left:4px solid var(--warning)"><div class="kpi-lbl">Carteira Total</div><div class="kpi-num">R$ 1,2M</div><div class="kpi-sub">saldo a receber</div></div></div>
+  </div>
+  <div class="card card-pad">
+    <table class="tbl">
+      <thead><tr><th>Contrato</th><th>Cliente</th><th>Veículo</th><th>Parcelas</th><th>Total</th><th>Pago</th><th>Saldo</th><th>Status</th></tr></thead>
+      <tbody id="ct-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ RELATÓRIOS -->
+<div id="page-relatorios" class="page">
+  <div class="sec-h"><span class="material-symbols-outlined ms">bar_chart</span>Relatórios e Indicadores</div>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6"><div class="card card-pad"><div class="sec-h"><span class="material-symbols-outlined ms">bar_chart</span>Vendas por Marca</div><canvas id="ch-marcas" height="180"></canvas></div></div>
+    <div class="col-lg-6"><div class="card card-pad"><div class="sec-h"><span class="material-symbols-outlined ms">pie_chart</span>Forma de Pagamento</div><canvas id="ch-pagto" height="180"></canvas></div></div>
+  </div>
+  <div class="card card-pad">
+    <div class="sec-h"><span class="material-symbols-outlined ms">calendar_month</span>Resumo Anual 2025–2026</div>
+    <table class="tbl">
+      <thead><tr><th>Mês</th><th>Unidades</th><th>Faturamento</th><th>Despesas</th><th>Lucro</th><th>Margem</th></tr></thead>
+      <tbody>
+        <tr><td>Out/2025</td><td>18</td><td>R$ 142.000,00</td><td>R$ 58.400,00</td><td style="color:var(--success);font-weight:700">R$ 83.600,00</td><td><span class="bd bd-ok">58,9%</span></td></tr>
+        <tr><td>Nov/2025</td><td>24</td><td>R$ 178.000,00</td><td>R$ 71.200,00</td><td style="color:var(--success);font-weight:700">R$ 106.800,00</td><td><span class="bd bd-ok">60,0%</span></td></tr>
+        <tr><td>Dez/2025</td><td>14</td><td>R$ 95.000,00</td><td>R$ 48.900,00</td><td style="color:var(--success);font-weight:700">R$ 46.100,00</td><td><span class="bd bd-warn">48,5%</span></td></tr>
+        <tr><td>Jan/2026</td><td>31</td><td>R$ 241.500,00</td><td>R$ 89.300,00</td><td style="color:var(--success);font-weight:700">R$ 152.200,00</td><td><span class="bd bd-ok">63,0%</span></td></tr>
+        <tr><td>Fev/2026</td><td>26</td><td>R$ 198.300,00</td><td>R$ 76.100,00</td><td style="color:var(--success);font-weight:700">R$ 122.200,00</td><td><span class="bd bd-ok">61,6%</span></td></tr>
+        <tr style="background:rgba(26,107,58,.04)"><td><strong>Mar/2026 ●</strong></td><td><strong>28</strong></td><td><strong>R$ 187.400,00</strong></td><td><strong>R$ 84.310,00</strong></td><td style="color:var(--success);font-weight:700">R$ 103.090,00</td><td><span class="bd bd-ok">60,3%</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ VENDEDORES -->
+<div id="page-vendedores" class="page">
+  <div class="sec-h"><span class="material-symbols-outlined ms">emoji_events</span>Ranking de Vendedores — Mar/2026</div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card card-pad text-center" style="border:2px solid #f59e0b">
+        <div style="font-size:2.2rem">🥇</div><h5 class="mt-2 mb-1">Bruno Lima</h5>
+        <div style="font-size:1.55rem;font-weight:800;color:var(--primary)">R$ 89.200</div>
+        <small class="text-muted">14 vendas · meta atingida: 130%</small>
+        <div class="rank-bar mt-3"><div class="rank-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card card-pad text-center" style="border:2px solid #9ca3af">
+        <div style="font-size:2.2rem">🥈</div><h5 class="mt-2 mb-1">Ana Paula Souza</h5>
+        <div style="font-size:1.55rem;font-weight:800;color:var(--primary)">R$ 68.400</div>
+        <small class="text-muted">10 vendas · meta atingida: 99%</small>
+        <div class="rank-bar mt-3"><div class="rank-fill" style="width:76%"></div></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card card-pad text-center" style="border:2px solid #cd7c3a">
+        <div style="font-size:2.2rem">🥉</div><h5 class="mt-2 mb-1">Carlos Santos</h5>
+        <div style="font-size:1.55rem;font-weight:800;color:var(--primary)">R$ 29.800</div>
+        <small class="text-muted">4 vendas · meta atingida: 43%</small>
+        <div class="rank-bar mt-3"><div class="rank-fill" style="width:33%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card card-pad">
+    <div class="sec-h"><span class="material-symbols-outlined ms">leaderboard</span>Comissões Detalhadas</div>
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Vendedor</th><th>Vendas</th><th>Faturamento</th><th>Comissão (3%)</th><th>Meta</th><th>Atingimento</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1°</strong></td><td><div class="d-flex align-items-center gap-2"><div class="av" style="background:#d1fae5;color:#065f46">BL</div><strong>Bruno Lima</strong></div></td><td>14</td><td>R$ 89.200,00</td><td style="color:var(--success);font-weight:700">R$ 2.676,00</td><td>R$ 68.500,00</td><td><span class="bd bd-ok">130%</span></td></tr>
+        <tr><td><strong>2°</strong></td><td><div class="d-flex align-items-center gap-2"><div class="av" style="background:#fce7f3;color:#9d174d">AP</div><strong>Ana Paula Souza</strong></div></td><td>10</td><td>R$ 68.400,00</td><td style="color:var(--success);font-weight:700">R$ 2.052,00</td><td>R$ 69.000,00</td><td><span class="bd bd-warn">99%</span></td></tr>
+        <tr><td><strong>3°</strong></td><td><div class="d-flex align-items-center gap-2"><div class="av" style="background:#fef3c7;color:#92400e">CS</div><strong>Carlos Santos</strong></div></td><td>4</td><td>R$ 29.800,00</td><td style="color:var(--success);font-weight:700">R$ 894,00</td><td>R$ 69.000,00</td><td><span class="bd bd-err">43%</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</main><!-- /main -->
+
+<!-- ============================================================ MODAL NOVO CLIENTE -->
+<div class="modal fade" id="modalCliente" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header-dark">
+      <h5><span class="material-symbols-outlined ms">person_add</span><span id="modal-cli-title">Novo Cliente</span></h5>
+      <button class="close-btn" data-bs-dismiss="modal"><span class="material-symbols-outlined ms" style="font-size:18px">close</span></button>
+    </div>
+    <div style="padding:24px">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-lbl">Nome Completo *</label><input class="form-ctrl" id="cli-nome" placeholder="Ex: João da Silva"></div>
+        <div class="col-md-6"><label class="form-lbl">CPF *</label><input class="form-ctrl" id="cli-cpf" placeholder="000.000.000-00" maxlength="14" oninput="maskCPF(this)"></div>
+        <div class="col-md-6"><label class="form-lbl">Telefone *</label><input class="form-ctrl" id="cli-tel" placeholder="(00) 00000-0000" maxlength="16" oninput="maskTel(this)"></div>
+        <div class="col-md-6"><label class="form-lbl">E-mail</label><input class="form-ctrl" id="cli-email" placeholder="email@exemplo.com" type="email"></div>
+        <div class="col-md-8"><label class="form-lbl">Cidade</label><input class="form-ctrl" id="cli-cidade" placeholder="Ex: Goiânia"></div>
+        <div class="col-md-4"><label class="form-lbl">Estado</label><select class="form-ctrl" id="cli-estado"><option>GO</option><option>DF</option><option>MG</option><option>SP</option><option>MT</option><option>MS</option><option>TO</option></select></div>
+        <div class="col-md-6"><label class="form-lbl">Data de Nascimento</label><input class="form-ctrl" id="cli-nasc" type="date"></div>
+        <div class="col-md-6"><label class="form-lbl">Profissão</label><input class="form-ctrl" id="cli-prof" placeholder="Ex: Autônomo"></div>
+        <div class="col-md-6"><label class="form-lbl">CEP</label><input class="form-ctrl" id="cli-cep" placeholder="00000-000" oninput="maskCEP(this)"></div>
+        <div class="col-md-6"><label class="form-lbl">Endereço</label><input class="form-ctrl" id="cli-end" placeholder="Rua, número"></div>
+        <div class="col-md-6"><label class="form-lbl">RG</label><input class="form-ctrl" id="cli-rg" placeholder="0000000-0"></div>
+        <div class="col-md-6"><label class="form-lbl">Status</label><select class="form-ctrl" id="cli-status"><option>Ativo</option><option>Inativo</option></select></div>
+        <div class="col-12"><label class="form-lbl">Observações</label><textarea class="form-ctrl" id="cli-obs" rows="2" placeholder="Observações adicionais..."></textarea></div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn-g" onclick="salvarCliente()"><span class="material-symbols-outlined ms">save</span>Salvar Cliente</button>
+        <button class="btn-gray" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============================================================ MODAL NOVO VEÍCULO -->
+<div class="modal fade" id="modalVeiculo" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header-dark">
+      <h5><span class="material-symbols-outlined ms">two_wheeler</span>Entrada de Veículo</h5>
+      <button class="close-btn" data-bs-dismiss="modal"><span class="material-symbols-outlined ms" style="font-size:18px">close</span></button>
+    </div>
+    <div style="padding:24px">
+      <div class="row g-3">
+        <div class="col-md-4"><label class="form-lbl">Marca *</label><select class="form-ctrl" id="vei-marca"><option>Honda</option><option>Yamaha</option><option>Kawasaki</option><option>Suzuki</option><option>BMW</option><option>Triumph</option><option>Ducati</option></select></div>
+        <div class="col-md-8"><label class="form-lbl">Modelo *</label><input class="form-ctrl" id="vei-modelo" placeholder="Ex: CB 500F 2024"></div>
+        <div class="col-md-4"><label class="form-lbl">Placa *</label><input class="form-ctrl" id="vei-placa" placeholder="AAA-0000" maxlength="8" oninput="this.value=this.value.toUpperCase()"></div>
+        <div class="col-md-4"><label class="form-lbl">Ano Fab/Mod *</label><input class="form-ctrl" id="vei-ano" placeholder="2024/2025"></div>
+        <div class="col-md-4"><label class="form-lbl">Km Atual</label><input class="form-ctrl" id="vei-km" placeholder="0" type="number" min="0"></div>
+        <div class="col-md-4"><label class="form-lbl">Cor</label><input class="form-ctrl" id="vei-cor" placeholder="Ex: Preta"></div>
+        <div class="col-md-4"><label class="form-lbl">Motor (cc)</label><input class="form-ctrl" id="vei-motor" placeholder="Ex: 471"></div>
+        <div class="col-md-4"><label class="form-lbl">Chassi</label><input class="form-ctrl" id="vei-chassi" placeholder="9BWZZZ377VT004251" oninput="this.value=this.value.toUpperCase()"></div>
+        <div class="col-md-6"><label class="form-lbl">Custo de Aquisição (R$) *</label><input class="form-ctrl" id="vei-custo" placeholder="0,00" oninput="maskMoeda(this)"></div>
+        <div class="col-md-6"><label class="form-lbl">Preço de Venda (R$) *</label><input class="form-ctrl" id="vei-preco" placeholder="0,00" oninput="maskMoeda(this)"></div>
+        <div class="col-md-6"><label class="form-lbl">Fornecedor / Procedência</label><input class="form-ctrl" id="vei-fornec" placeholder="Ex: Concessionária Honda SP"></div>
+        <div class="col-md-6"><label class="form-lbl">Data de Entrada</label><input class="form-ctrl" id="vei-data" type="date"></div>
+        <div class="col-12"><label class="form-lbl">Observações</label><textarea class="form-ctrl" id="vei-obs" rows="2" placeholder="Estado do veículo, itens inclusos..."></textarea></div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn-g" onclick="salvarVeiculo()"><span class="material-symbols-outlined ms">save</span>Registrar Entrada</button>
+        <button class="btn-gray" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============================================================ MODAL NOVA VENDA -->
+<div class="modal fade" id="modalVenda" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header-dark">
+      <h5><span class="material-symbols-outlined ms">point_of_sale</span>Registrar Venda</h5>
+      <button class="close-btn" data-bs-dismiss="modal"><span class="material-symbols-outlined ms" style="font-size:18px">close</span></button>
+    </div>
+    <div style="padding:24px">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-lbl">Cliente *</label><select class="form-ctrl" id="vnd-cliente"></select></div>
+        <div class="col-md-6"><label class="form-lbl">Veículo *</label><select class="form-ctrl" id="vnd-veiculo"></select></div>
+        <div class="col-md-4"><label class="form-lbl">Forma de Pagamento *</label><select class="form-ctrl" id="vnd-pgto" onchange="toggleParcelas()"><option>À Vista</option><option>Financiamento</option><option>Boleto</option><option>Consórcio</option></select></div>
+        <div class="col-md-4"><label class="form-lbl">Valor da Venda (R$) *</label><input class="form-ctrl" id="vnd-valor" placeholder="0,00" oninput="maskMoeda(this)"></div>
+        <div class="col-md-4"><label class="form-lbl">Data da Venda</label><input class="form-ctrl" id="vnd-data" type="date"></div>
+        <div class="col-md-4"><label class="form-lbl">Vendedor *</label><select class="form-ctrl" id="vnd-vendedor"><option>Bruno Lima</option><option>Ana Paula Souza</option><option>Carlos Santos</option></select></div>
+        <div class="col-md-4" id="parcelas-grp" style="display:none"><label class="form-lbl">Nº Parcelas</label><select class="form-ctrl" id="vnd-parcelas"><option>6</option><option>12</option><option>18</option><option>24</option><option>36</option><option>48</option></select></div>
+        <div class="col-md-4"><label class="form-lbl">Entrada (R$)</label><input class="form-ctrl" id="vnd-entrada" placeholder="0,00" oninput="maskMoeda(this)"></div>
+        <div class="col-12"><label class="form-lbl">Observações</label><textarea class="form-ctrl" id="vnd-obs" rows="2" placeholder="Observações adicionais..."></textarea></div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn-g" onclick="salvarVenda()"><span class="material-symbols-outlined ms">save</span>Registrar Venda</button>
+        <button class="btn-gray" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============================================================ MODAL NOVA O.S. -->
+<div class="modal fade" id="modalOS" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header-dark">
+      <h5><span class="material-symbols-outlined ms">build</span>Abrir Ordem de Serviço</h5>
+      <button class="close-btn" data-bs-dismiss="modal"><span class="material-symbols-outlined ms" style="font-size:18px">close</span></button>
+    </div>
+    <div style="padding:24px">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-lbl">Cliente *</label><select class="form-ctrl" id="os-cliente"></select></div>
+        <div class="col-md-6"><label class="form-lbl">Veículo (placa/modelo) *</label><input class="form-ctrl" id="os-veiculo" placeholder="Ex: Honda CB 500F — RCJ-3F12"></div>
+        <div class="col-md-6"><label class="form-lbl">Mecânico Responsável *</label><select class="form-ctrl" id="os-mecanico"><option>Rodrigo Alves</option><option>Marcos Vieira</option><option>Fábio Costa</option><option>Pedro Souza</option></select></div>
+        <div class="col-md-6"><label class="form-lbl">Tipo de Serviço *</label><select class="form-ctrl" id="os-tipo"><option>Revisão Geral</option><option>Troca de Óleo</option><option>Preparação</option><option>Garantia</option><option>Preventiva</option><option>Corretiva</option><option>Funilaria</option></select></div>
+        <div class="col-md-4"><label class="form-lbl">Valor Estimado (R$)</label><input class="form-ctrl" id="os-valor" placeholder="0,00" oninput="maskMoeda(this)"></div>
+        <div class="col-md-4"><label class="form-lbl">Previsão Entrega</label><input class="form-ctrl" id="os-entrega" type="date"></div>
+        <div class="col-md-4"><label class="form-lbl">Status</label><select class="form-ctrl" id="os-status"><option>Aguardando</option><option>Em andamento</option><option>Ag. Peça</option></select></div>
+        <div class="col-12"><label class="form-lbl">Defeito Relatado / Serviço Solicitado *</label><textarea class="form-ctrl" id="os-desc" rows="3" placeholder="Descreva o defeito ou serviço solicitado..."></textarea></div>
+        <div class="col-12"><label class="form-lbl">Peças Necessárias</label><textarea class="form-ctrl" id="os-pecas" rows="2" placeholder="Liste as peças que serão utilizadas..."></textarea></div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn-g" onclick="salvarOS()"><span class="material-symbols-outlined ms">save</span>Abrir O.S.</button>
+        <button class="btn-gray" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============================================================ MODAL GERAR BOLETO -->
+<div class="modal fade" id="modalBoleto" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header-dark">
+      <h5><span class="material-symbols-outlined ms">receipt_long</span>Gerar Boleto — Bradesco 237-2</h5>
+      <button class="close-btn" data-bs-dismiss="modal"><span class="material-symbols-outlined ms" style="font-size:18px">close</span></button>
+    </div>
+    <div style="padding:0">
+      <!-- STEPS -->
+      <div style="padding:16px 20px;background:#f9fafb;border-bottom:1px solid var(--border)">
+        <div class="steps">
+          <div class="step-dot done" id="sd1"><span class="material-symbols-outlined ms" style="font-size:14px">check</span></div>
+          <div><div style="font-size:.72rem;font-weight:700">Beneficiário</div><div id="si1" style="font-size:.66rem;color:var(--success)">MotoFlow Motos Ltda</div></div>
+          <div class="step-line"></div>
+          <div class="step-dot wait" id="sd2">2</div>
+          <div><div style="font-size:.72rem;font-weight:700">Pagador</div><div id="si2" style="font-size:.66rem;color:var(--muted)">Selecione o cliente</div></div>
+          <div class="step-line"></div>
+          <div class="step-dot wait" id="sd3">3</div>
+          <div><div style="font-size:.72rem;font-weight:700">Registro BACEN</div><div id="si3" style="font-size:.66rem;color:var(--muted)">Aguardando...</div></div>
+          <div class="step-line"></div>
+          <div class="step-dot wait" id="sd4">4</div>
+          <div><div style="font-size:.72rem;font-weight:700">Boleto Disponível</div><div id="si4" style="font-size:.66rem;color:var(--muted)">Aguardando...</div></div>
+        </div>
+      </div>
+      <!-- FORM -->
+      <div id="bol-form" style="padding:20px">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-lbl">Beneficiário</label><input class="form-ctrl" value="MOTOFLOW MOTOS LTDA" readonly style="background:#f9fafb"></div>
+          <div class="col-md-6"><label class="form-lbl">CNPJ</label><input class="form-ctrl" value="12.345.678/0001-99" readonly style="background:#f9fafb"></div>
+          <div class="col-12"><label class="form-lbl">Cliente / Sacado *</label>
+            <select class="form-ctrl" id="bol-cliente" onchange="bolClienteChange()">
+              <option value="">— Selecione o cliente —</option>
+            </select>
+          </div>
+          <div class="col-md-8"><label class="form-lbl">Descrição / Referência</label><input class="form-ctrl" id="bol-desc" placeholder="Ex: Parcela 1/12 — Honda CB 500F 2024"></div>
+          <div class="col-md-4"><label class="form-lbl">Valor (R$) *</label><input class="form-ctrl" id="bol-valor" placeholder="0,00" oninput="maskMoeda(this)"></div>
+          <div class="col-md-4"><label class="form-lbl">Vencimento *</label><input class="form-ctrl" id="bol-venc" type="date"></div>
+          <div class="col-md-4"><label class="form-lbl">Multa</label><input class="form-ctrl" id="bol-multa" value="3% após 1 dia"></div>
+          <div class="col-md-4"><label class="form-lbl">Instrução</label><input class="form-ctrl" id="bol-inst" value="Não aceitar após o vencimento"></div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn-g" id="btn-registrar" onclick="registrarBoleto()"><span class="material-symbols-outlined ms">cloud_upload</span>Registrar no Bradesco</button>
+          <button class="btn-gray" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </div>
+      <!-- RESULTADO -->
+      <div id="bol-result" style="display:none;padding:16px 20px">
+        <div class="alrt alrt-ok mb-3"><span class="material-symbols-outlined ms">check_circle</span><div><strong>Boleto registrado com sucesso!</strong><br><small>Protocolo: <strong id="bol-protocolo"></strong> · Registrado no BACEN · Bradesco 237-2</small></div></div>
+        <div id="bol-doc-wrap" style="overflow-x:auto"></div>
+        <div class="d-flex gap-2 mt-3 flex-wrap">
+          <button class="btn-g" onclick="Swal.fire({title:'Download iniciado!',text:'Boleto PDF gerado.',icon:'success',confirmButtonColor:'#1a6b3a'})"><span class="material-symbols-outlined ms">download</span>Baixar PDF</button>
+          <button class="btn-o" onclick="Swal.fire({title:'E-mail enviado!',text:'Boleto encaminhado ao cliente.',icon:'success',confirmButtonColor:'#1a6b3a'})"><span class="material-symbols-outlined ms">email</span>Enviar E-mail</button>
+          <button class="btn-o" onclick="copiarLinha()"><span class="material-symbols-outlined ms">content_copy</span>Copiar Linha Digitável</button>
+          <button class="btn-o" onclick="copiarPix()"><span class="material-symbols-outlined ms">pix</span>Copiar PIX</button>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============================================================ MODAL VER BOLETO -->
+<div class="modal fade" id="modalVerBoleto" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header-dark">
+      <h5><span class="material-symbols-outlined ms">receipt_long</span>Detalhe do Boleto</h5>
+      <button class="close-btn" data-bs-dismiss="modal"><span class="material-symbols-outlined ms" style="font-size:18px">close</span></button>
+    </div>
+    <div style="padding:20px">
+      <div id="ver-bol-wrap" style="overflow-x:auto"></div>
+      <div class="d-flex gap-2 mt-3 flex-wrap">
+        <button class="btn-g" onclick="Swal.fire({title:'Download iniciado!',icon:'success',confirmButtonColor:'#1a6b3a'})"><span class="material-symbols-outlined ms">download</span>Baixar PDF</button>
+        <button class="btn-o" onclick="Swal.fire({title:'Copiado!',icon:'success',confirmButtonColor:'#1a6b3a'})"><span class="material-symbols-outlined ms">content_copy</span>Copiar Linha</button>
+        <button class="btn-o" onclick="Swal.fire({title:'Copiado!',icon:'success',confirmButtonColor:'#1a6b3a'})"><span class="material-symbols-outlined ms">pix</span>Copiar PIX</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============================================================ MODAL VER CLIENTE -->
+<div class="modal fade" id="modalVerCliente" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header-dark">
+      <h5><span class="material-symbols-outlined ms">person</span>Ficha do Cliente</h5>
+      <button class="close-btn" data-bs-dismiss="modal"><span class="material-symbols-outlined ms" style="font-size:18px">close</span></button>
+    </div>
+    <div style="padding:24px" id="ver-cli-body"></div>
+  </div></div>
+</div>
+
+<!-- ============================================================ MODAL VER VEÍCULO -->
+<div class="modal fade" id="modalVerVeiculo" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header-dark">
+      <h5><span class="material-symbols-outlined ms">two_wheeler</span>Detalhe do Veículo</h5>
+      <button class="close-btn" data-bs-dismiss="modal"><span class="material-symbols-outlined ms" style="font-size:18px">close</span></button>
+    </div>
+    <div style="padding:24px" id="ver-vei-body"></div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ================================================================ DATA
+const CLIENTES_INIT = [
+  {id:1,nome:'Rafael Alves',cpf:'834.291.055-78',tel:'(62) 99811-2244',email:'rafael@email.com',cidade:'Goiânia',estado:'GO',nasc:'1988-05-14',prof:'Empresário',cep:'74000-100',end:'Rua das Acácias, 421',rg:'2841093-2',status:'Ativo',obs:'Cliente VIP, ótimo pagador',contratos:'3 ativos',av:'RA',cor:'#dbeafe',cort:'#1d4ed8'},
+  {id:2,nome:'Fernanda Costa',cpf:'572.034.198-44',tel:'(62) 98877-3311',email:'fernanda@email.com',cidade:'Aparecida de Goiânia',estado:'GO',nasc:'1993-09-22',prof:'Contadora',cep:'74920-030',end:'Av. Anhanguera, 5200',rg:'3291047-5',status:'Ativo',obs:'',contratos:'2 ativos',av:'FC',cor:'#fce7f3',cort:'#9d174d'},
+  {id:3,nome:'Lucas Pereira',cpf:'903.847.216-33',tel:'(61) 97744-5566',email:'lucas.p@email.com',cidade:'Brasília',estado:'DF',nasc:'1990-03-11',prof:'Engenheiro',cep:'70040-010',end:'SQS 308 Bloco A, 101',rg:'1920384-7',status:'Ativo',obs:'',contratos:'1 ativo',av:'LP',cor:'#d1fae5',cort:'#065f46'},
+  {id:4,nome:'Mariana Santos',cpf:'241.938.567-91',tel:'(62) 99655-8800',email:'mariana.s@email.com',cidade:'Goiânia',estado:'GO',nasc:'1995-11-30',prof:'Médica',cep:'74115-080',end:'Rua T-28, 312',rg:'4892017-3',status:'Ativo',obs:'Prefere contato por WhatsApp',contratos:'2 ativos',av:'MS',cor:'#fef3c7',cort:'#92400e'},
+  {id:5,nome:'João Alves',cpf:'188.405.732-60',tel:'(64) 98833-1122',email:'joao.alves@email.com',cidade:'Itumbiara',estado:'GO',nasc:'1985-07-04',prof:'Agricultor',cep:'75520-040',end:'Rua Gois, 88',rg:'1038294-6',status:'Irregular',obs:'1 boleto vencido',contratos:'1 vencido',av:'JA',cor:'#ede9fe',cort:'#5b21b6'},
+  {id:6,nome:'Carla Barbosa',cpf:'365.721.048-15',tel:'(62) 99944-7788',email:'carla.b@email.com',cidade:'Anápolis',estado:'GO',nasc:'1991-02-18',prof:'Farmacêutica',cep:'75110-140',end:'Av. Brasil, 900',rg:'3847201-9',status:'Ativo',obs:'',contratos:'1 ativo',av:'CB',cor:'#fee2e2',cort:'#991b1b'},
+  {id:7,nome:'Paulo Moreira',cpf:'719.280.354-27',tel:'(62) 98811-3344',email:'paulo.m@email.com',cidade:'Goiânia',estado:'GO',nasc:'1987-12-09',prof:'Advogado',cep:'74353-040',end:'Rua 1048, 22',rg:'2910384-1',status:'Ativo',obs:'',contratos:'2 ativos',av:'PM',cor:'#e0f2fe',cort:'#0369a1'},
+  {id:8,nome:'Thiago Ramos',cpf:'634.150.892-38',tel:'(62) 97766-9900',email:'thiago.r@email.com',cidade:'Aparecida de Goiânia',estado:'GO',nasc:'1998-08-25',prof:'Vendedor',cep:'74923-100',end:'Rua das Palmeiras, 55',rg:'5019283-4',status:'Inativo',obs:'Saiu do sistema',contratos:'Nenhum',av:'TR',cor:'#f0fdf4',cort:'#166534'},
+  {id:9,nome:'Camila Ferreira',cpf:'521.089.374-19',tel:'(62) 99233-0011',email:'camila.f@email.com',cidade:'Goiânia',estado:'GO',nasc:'1994-04-16',prof:'Professora',cep:'74000-500',end:'Rua da Lua, 142',rg:'6237810-5',status:'Ativo',obs:'',contratos:'1 ativo',av:'CF',cor:'#fdf4ff',cort:'#7e22ce'},
+  {id:10,nome:'Diego Matos',cpf:'839.274.015-62',tel:'(64) 99011-8877',email:'diego.m@email.com',cidade:'Catalão',estado:'GO',nasc:'1989-06-21',prof:'Mecânico',cep:'75700-060',end:'Rua Olavo Bilac, 78',rg:'4510293-8',status:'Ativo',obs:'',contratos:'1 ativo',av:'DM',cor:'#ecfdf5',cort:'#065f46'},
+  {id:11,nome:'Amanda Oliveira',cpf:'472.391.085-44',tel:'(62) 98844-2255',email:'amanda.o@email.com',cidade:'Goiânia',estado:'GO',nasc:'1996-01-30',prof:'Estilista',cep:'74110-020',end:'Setor Bueno, Rua 84, 300',rg:'7392018-2',status:'Ativo',obs:'',contratos:'2 ativos',av:'AO',cor:'#fff7ed',cort:'#c2410c'},
+  {id:12,nome:'Rodrigo Nascimento',cpf:'593.841.720-88',tel:'(62) 99700-3344',email:'rodrigo.n@email.com',cidade:'Trindade',estado:'GO',nasc:'1983-10-03',prof:'Servidor Público',cep:'75380-000',end:'Rua das Flores, 200',rg:'1293847-6',status:'Ativo',obs:'',contratos:'1 ativo',av:'RN',cor:'#eff6ff',cort:'#1e40af'},
+];
+
+const VEICULOS_INIT = [
+  {id:1,placa:'RCJ-3F12',marca:'Honda',modelo:'CB 500F',ano:'2024/2024',km:1240,cor:'Prata',motor:'471cc',chassi:'9C2PC16030R101240',custo:31200,preco:38900,fornec:'Concessionária Honda Goiânia',entrada:'2026-02-10',status:'Disponível',obs:''},
+  {id:2,placa:'DRY-4E95',marca:'Yamaha',modelo:'MT-07',ano:'2023/2023',km:8500,cor:'Azul',motor:'689cc',chassi:'JYARJ18E9CA001025',custo:41800,preco:52500,fornec:'Particular',entrada:'2026-01-25',status:'Vendido',obs:'Vendida para Carla Barbosa'},
+  {id:3,placa:'TFW-5B28',marca:'Honda',modelo:'CG 160 Titan EX',ano:'2025/2025',km:0,cor:'Vermelha',motor:'162cc',chassi:'9C2JC3070TR200003',custo:11900,preco:14990,fornec:'Concessionária Honda Goiânia',entrada:'2026-03-01',status:'Disponível',obs:'0km'},
+  {id:4,placa:'BJM-9B93',marca:'Kawasaki',modelo:'Z400',ano:'2025/2025',km:320,cor:'Preta',motor:'399cc',chassi:'JKAZXDE1XMA000320',custo:23500,preco:29800,fornec:'Concessionária Kawasaki DF',entrada:'2026-02-20',status:'Reservado',obs:'Reservado para João Alves'},
+  {id:5,placa:'PLK-7H44',marca:'Yamaha',modelo:'NMAX 160',ano:'2024/2024',km:5800,cor:'Branca',motor:'155cc',chassi:'9C6SG1120R0017044',custo:14200,preco:18200,fornec:'Particular',entrada:'2026-01-15',status:'Disponível',obs:''},
+  {id:6,placa:'MQT-2C87',marca:'Honda',modelo:'Biz 125 EX',ano:'2023/2023',km:12400,cor:'Preta',motor:'124cc',chassi:'9C2JC3070TR200087',custo:9800,preco:12500,fornec:'Particular',entrada:'2026-02-05',status:'Disponível',obs:'Revisão feita'},
+  {id:7,placa:'XGH-1A55',marca:'Kawasaki',modelo:'Ninja 400',ano:'2024/2024',km:2100,cor:'Verde',motor:'399cc',chassi:'JKAZXDE14MA000155',custo:28000,preco:34500,fornec:'Concessionária Kawasaki GO',entrada:'2026-02-28',status:'Disponível',obs:''},
+  {id:8,placa:'MRZ-8D21',marca:'Yamaha',modelo:'Fazer 250 ABS',ano:'2024/2024',km:3400,cor:'Cinza',motor:'249cc',chassi:'9C6BX3130P0021021',custo:16800,preco:21900,fornec:'Particular',entrada:'2026-03-05',status:'Disponível',obs:''},
+  {id:9,placa:'HKP-5G09',marca:'Honda',modelo:'Hornet CB 600F',ano:'2022/2022',km:18700,cor:'Preta',motor:'599cc',chassi:'9C2PC16030R100609',custo:28500,preco:36000,fornec:'Leilão',entrada:'2026-01-08',status:'Disponível',obs:'Pequeno amassado no tanque consertado'},
+  {id:10,placa:'LBT-3K88',marca:'Suzuki',modelo:'GSX-S750',ano:'2023/2023',km:6200,cor:'Azul',motor:'749cc',chassi:'JS1C5111XD7100388',custo:34000,preco:42000,fornec:'Particular',entrada:'2026-02-14',status:'Disponível',obs:''},
+];
+
+const BOLETOS_INIT = [
+  {id:878,cliente:'Rafael Alves',cpf:'834.291.055-78',cidade:'Goiânia/GO',parcela:'3/12',venc:'15/03/2026',valor:'1.071,00',status:'Pendente',atraso:0},
+  {id:877,cliente:'Fernanda Costa',cpf:'572.034.198-44',cidade:'Aparecida de Goiânia/GO',parcela:'7/12',venc:'10/03/2026',valor:'1.516,67',status:'Pago',atraso:0},
+  {id:876,cliente:'João Alves',cpf:'188.405.732-60',cidade:'Itumbiara/GO',parcela:'2/12',venc:'05/03/2026',valor:'2.483,33',status:'Vencido',atraso:7},
+  {id:875,cliente:'Mariana Santos',cpf:'241.938.567-91',cidade:'Goiânia/GO',parcela:'5/12',venc:'20/03/2026',valor:'2.875,00',status:'Pendente',atraso:0},
+  {id:874,cliente:'Paulo Moreira',cpf:'719.280.354-27',cidade:'Goiânia/GO',parcela:'9/12',venc:'25/03/2026',valor:'1.041,67',status:'Pendente',atraso:0},
+  {id:873,cliente:'Carla Barbosa',cpf:'365.721.048-15',cidade:'Anápolis/GO',parcela:'1/12',venc:'01/03/2026',valor:'4.375,00',status:'Pago',atraso:0},
+  {id:872,cliente:'Lucas Pereira',cpf:'903.847.216-33',cidade:'Brasília/DF',parcela:'4/12',venc:'28/02/2026',valor:'1.249,17',status:'Vencido',atraso:12},
+  {id:871,cliente:'Amanda Oliveira',cpf:'472.391.085-44',cidade:'Goiânia/GO',parcela:'2/12',venc:'18/03/2026',valor:'1.825,00',status:'Pendente',atraso:0},
+  {id:870,cliente:'Diego Matos',cpf:'839.274.015-62',cidade:'Catalão/GO',parcela:'6/12',venc:'22/03/2026',valor:'893,33',status:'Pendente',atraso:0},
+  {id:869,cliente:'Rodrigo Nascimento',cpf:'593.841.720-88',cidade:'Trindade/GO',parcela:'11/12',venc:'05/03/2026',valor:'3.500,00',status:'Pago',atraso:0},
+];
+
+const OS_INIT = [
+  {id:'OS-1041',veiculo:'Honda CB 500F — RCJ-3F12',cliente:'Rafael Alves',mecanico:'Rodrigo Alves',tipo:'Revisão Geral',abertura:'10/03/2026',status:'Em andamento',valor:'R$ 480,00'},
+  {id:'OS-1040',veiculo:'Yamaha MT-07 — DRY-4E95',cliente:'Fernanda Costa',mecanico:'Marcos Vieira',tipo:'Troca Motor',abertura:'08/03/2026',status:'Ag. Peça',valor:'R$ 2.800,00'},
+  {id:'OS-1039',veiculo:'Kawasaki Z400 — BJM-9B93',cliente:'João Alves',mecanico:'Fábio Costa',tipo:'Preparação',abertura:'07/03/2026',status:'Em andamento',valor:'R$ 650,00'},
+  {id:'OS-1038',veiculo:'Honda Biz 125 — MQT-2C87',cliente:'Paulo Moreira',mecanico:'Pedro Souza',tipo:'Garantia',abertura:'05/03/2026',status:'Aguardando',valor:'R$ 0,00'},
+  {id:'OS-1037',veiculo:'Yamaha Fazer 250 — MRZ-8D21',cliente:'Carla Barbosa',mecanico:'Rodrigo Alves',tipo:'Revisão',abertura:'04/03/2026',status:'Ag. Peça',valor:'R$ 920,00'},
+  {id:'OS-1036',veiculo:'Honda CG 160 — TFW-5B28',cliente:'Thiago Ramos',mecanico:'Marcos Vieira',tipo:'Preventiva',abertura:'03/03/2026',status:'Em andamento',valor:'R$ 280,00'},
+];
+
+const VENDAS_INIT = [
+  {data:'10/03/2026',cliente:'Rafael Alves',veiculo:'Honda CB 500F 2024',vendedor:'Bruno Lima',pgto:'Financiamento',valor:'R$ 38.900,00',status:'Concluída'},
+  {data:'09/03/2026',cliente:'Fernanda Costa',veiculo:'Yamaha NMAX 160 2024',vendedor:'Ana Paula Souza',pgto:'À Vista',valor:'R$ 18.200,00',status:'Concluída'},
+  {data:'07/03/2026',cliente:'Lucas Pereira',veiculo:'Honda CG 160 2025',vendedor:'Bruno Lima',pgto:'Boleto',valor:'R$ 14.990,00',status:'Concluída'},
+  {data:'05/03/2026',cliente:'Mariana Santos',veiculo:'Kawasaki Ninja 400',vendedor:'Carlos Santos',pgto:'Financiamento',valor:'R$ 34.500,00',status:'Concluída'},
+  {data:'03/03/2026',cliente:'Paulo Moreira',veiculo:'Honda Biz 125 EX',vendedor:'Ana Paula Souza',pgto:'À Vista',valor:'R$ 12.500,00',status:'Concluída'},
+  {data:'01/03/2026',cliente:'Carla Barbosa',veiculo:'Yamaha MT-07 2023',vendedor:'Bruno Lima',pgto:'Financiamento',valor:'R$ 52.500,00',status:'Concluída'},
+  {data:'28/02/2026',cliente:'João Alves',veiculo:'Kawasaki Z400 2025',vendedor:'Carlos Santos',pgto:'Boleto',valor:'R$ 29.800,00',status:'Pendente'},
+];
+
+const CONTRATOS_INIT = [
+  {num:'CT-2084',cliente:'Rafael Alves',veiculo:'Honda CB 500F 2024',parcelas:'3/12 pagas',total:'R$ 41.400,00',pago:'R$ 10.350,00',saldo:'R$ 31.050,00',status:'Em dia'},
+  {num:'CT-2083',cliente:'Fernanda Costa',veiculo:'Yamaha NMAX 160',parcelas:'7/12 pagas',total:'R$ 21.840,00',pago:'R$ 12.740,00',saldo:'R$ 9.100,00',status:'Em dia'},
+  {num:'CT-2082',cliente:'João Alves',veiculo:'Kawasaki Z400 2025',parcelas:'1/12 paga',total:'R$ 32.400,00',pago:'R$ 2.700,00',saldo:'R$ 29.700,00',status:'Atrasado'},
+  {num:'CT-2081',cliente:'Mariana Santos',veiculo:'Kawasaki Ninja 400',parcelas:'4/12 pagas',total:'R$ 37.800,00',pago:'R$ 12.600,00',saldo:'R$ 25.200,00',status:'Em dia'},
+  {num:'CT-2080',cliente:'Paulo Moreira',veiculo:'Honda Biz 125 EX',parcelas:'8/12 pagas',total:'R$ 15.000,00',pago:'R$ 10.000,00',saldo:'R$ 5.000,00',status:'Em dia'},
+  {num:'CT-2079',cliente:'Lucas Pereira',veiculo:'Honda CG 160 Titan',parcelas:'3/12 pagas',total:'R$ 16.188,00',pago:'R$ 4.047,00',saldo:'R$ 12.141,00',status:'Atrasado'},
+  {num:'CT-2078',cliente:'Carla Barbosa',veiculo:'Yamaha MT-07 2023',parcelas:'0/12 pagas',total:'R$ 63.000,00',pago:'R$ 0,00',saldo:'R$ 63.000,00',status:'Aguardando'},
+  {num:'CT-2077',cliente:'Amanda Oliveira',veiculo:'Yamaha Fazer 250',parcelas:'2/12 pagas',total:'R$ 26.280,00',pago:'R$ 4.380,00',saldo:'R$ 21.900,00',status:'Em dia'},
+];
+
+// ================================================================ STATE
+let clientes = [...CLIENTES_INIT];
+let veiculos = [...VEICULOS_INIT];
+let boletos = [...BOLETOS_INIT];
+let os_list = [...OS_INIT];
+let vendas = [...VENDAS_INIT];
+let contratos = [...CONTRATOS_INIT];
+let cliPage = 1, estPage = 1, bolPage = 1;
+const PER_PAGE = 8;
+
+// ================================================================ SIDEBAR / NAV
+const sbEl = document.getElementById('sb');
+function toggleCol(){sbEl.classList.toggle('col');}
+function toggleMob(){sbEl.classList.toggle('mob-open');document.getElementById('overlay').classList.toggle('show');}
+function closeMob(){sbEl.classList.remove('mob-open');document.getElementById('overlay').classList.remove('show');}
+
+function goPage(id, btn, title, sub){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  if(btn){btn.classList.add('on');}
+  document.getElementById('pg-title').textContent = title;
+  document.getElementById('pg-sub').textContent = sub||'';
+  closeMob();
+  if(id==='dashboard') renderDashboard();
+  if(id==='financeiro') initFinanceiro();
+  if(id==='clientes'){cliPage=1;renderClientes();}
+  if(id==='estoque'){estPage=1;renderEstoque();}
+  if(id==='vendas') renderVendas();
+  if(id==='oficina') renderOS();
+  if(id==='boletos'){bolPage=1;renderBoletos();}
+  if(id==='contratos') renderContratos();
+  if(id==='relatorios') initRelatorios();
+}
+
+// ================================================================ MASKS
+function maskCPF(i){let v=i.value.replace(/\D/g,'');v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');i.value=v;}
+function maskTel(i){let v=i.value.replace(/\D/g,'');v=v.length<=10?v.replace(/(\d{2})(\d{4})(\d)/,'($1) $2-$3'):v.replace(/(\d{2})(\d{1})(\d{4})(\d{4})/,'($1) $2 $3-$4');i.value=v;}
+function maskCEP(i){let v=i.value.replace(/\D/g,'').substring(0,8);if(v.length>5)v=v.slice(0,5)+'-'+v.slice(5);i.value=v;}
+function maskMoeda(i){let v=i.value.replace(/\D/g,'');if(!v){i.value='';return;}v=(parseInt(v)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');i.value=v;}
+
+// ================================================================ DASHBOARD
+function renderDashboard(){
+  document.getElementById('dash-total-clientes').textContent = clientes.length + 300;
+  // OS list
+  const osList = document.getElementById('dash-os-list');
+  osList.innerHTML = os_list.slice(0,4).map(o=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9">
+      <div><strong style="font-size:.84rem">${o.veiculo.split('—')[0].trim()}</strong><br><small style="color:var(--muted)">${o.mecanico}</small></div>
+      ${statusBadgeOS(o.status)}
+    </div>`).join('');
+  // Estoque
+  document.getElementById('dash-estoque').innerHTML = veiculos.filter(v=>v.status==='Disponível').slice(0,4).map(v=>`
+    <tr><td><strong>${v.placa}</strong></td><td>${v.marca} ${v.modelo}</td><td>${v.ano.split('/')[0]}</td><td><strong>R$ ${fmtNum(v.preco)}</strong></td></tr>`).join('');
+  // Vendas
+  document.getElementById('dash-vendas').innerHTML = vendas.slice(0,4).map(v=>`
+    <tr><td>${v.data}</td><td>${v.cliente}</td><td>${v.veiculo.split(' ').slice(0,3).join(' ')}</td><td><strong>${v.valor}</strong></td></tr>`).join('');
+  initChartVendas();
+}
+
+function initChartVendas(){
+  const el = document.getElementById('ch-vendas');
+  if(!el||el._done) return; el._done=true;
+  new Chart(el,{type:'bar',data:{labels:['Out/25','Nov/25','Dez/25','Jan/26','Fev/26','Mar/26'],datasets:[{label:'Faturamento',data:[142000,178000,95000,241500,198300,187400],backgroundColor:'rgba(26,107,58,.72)',borderColor:'#1a6b3a',borderWidth:1,borderRadius:8}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'R$ '+(v/1000).toFixed(0)+'k'}}}}});
+}
+
+// ================================================================ FINANCEIRO
+function initFinanceiro(){
+  const e1=document.getElementById('ch-fluxo');
+  if(!e1||e1._done) return; e1._done=true;
+  new Chart(e1,{type:'line',data:{labels:['01/03','03/03','05/03','07/03','09/03','10/03'],datasets:[{label:'Receitas',data:[18700,58500,98300,166700,189200,212450],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.06)',fill:true,tension:.4},{label:'Despesas',data:[8500,11740,15000,47800,52000,84310],borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.06)',fill:true,tension:.4}]},options:{responsive:true,scales:{y:{ticks:{callback:v=>'R$ '+(v/1000).toFixed(0)+'k'}}}}});
+  const e2=document.getElementById('ch-canal');
+  if(!e2||e2._done) return; e2._done=true;
+  new Chart(e2,{type:'doughnut',data:{labels:['Financiamento','À Vista','Boleto','Consórcio'],datasets:[{data:[58,27,11,4],backgroundColor:['#1a6b3a','#10b981','#f59e0b','#2563eb']}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+}
+
+// ================================================================ RELATÓRIOS
+function initRelatorios(){
+  const e1=document.getElementById('ch-marcas');
+  if(!e1||e1._done) return; e1._done=true;
+  new Chart(e1,{type:'bar',data:{labels:['Honda','Yamaha','Kawasaki','Suzuki','BMW'],datasets:[{label:'Unidades',data:[38,26,14,9,5],backgroundColor:['#1a6b3a','#2563eb','#10b981','#f59e0b','#8b5cf6'],borderRadius:8}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+  const e2=document.getElementById('ch-pagto');
+  if(!e2||e2._done) return; e2._done=true;
+  new Chart(e2,{type:'pie',data:{labels:['Financiamento','À Vista','Boleto','Consórcio'],datasets:[{data:[58,27,11,4],backgroundColor:['#1a6b3a','#10b981','#f59e0b','#2563eb']}]},options:{responsive:true,plugins:{legend:{position:'right'}}}});
+}
+
+// ================================================================ HELPERS
+function fmtNum(n){return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function statusBadge(s){const m={Ativo:'bd-ok',Inativo:'bd-gray',Irregular:'bd-warn',Pendente:'bd-warn',Pago:'bd-ok',Vencido:'bd-err',Disponível:'bd-ok',Reservado:'bd-warn',Vendido:'bd-gray','Em dia':'bd-ok',Atrasado:'bd-err',Aguardando:'bd-warn'};return`<span class="bd ${m[s]||'bd-gray'}">${s}</span>`;}
+function statusBadgeOS(s){const m={'Em andamento':'bd-ok','Ag. Peça':'bd-err',Aguardando:'bd-warn',Concluída:'bd-gray'};return`<span class="bd ${m[s]||'bd-gray'}">${s}</span>`;}
+function pgmtBadge(p){const m={'À Vista':'bd-ok','Financiamento':'bd-info','Boleto':'bd-warn','Consórcio':'bd-purple'};return`<span class="bd ${m[p]||'bd-gray'}">${p}</span>`;}
+function avatar(cli){return`<div class="av" style="background:${cli.cor};color:${cli.cort}">${cli.av}</div>`;}
+function mkModal(id){return new bootstrap.Modal(document.getElementById(id));}
+
+// ================================================================ CLIENTES
+function filterClientes(){cliPage=1;renderClientes();}
+function renderClientes(){
+  const q=(document.getElementById('cli-search').value||'').toLowerCase();
+  const fs=document.getElementById('cli-filter-status').value;
+  const fc=document.getElementById('cli-filter-cidade').value;
+  let data=clientes.filter(c=>
+    (!q||(c.nome+c.cpf+c.tel).toLowerCase().includes(q))&&
+    (!fs||c.status===fs)&&
+    (!fc||(c.cidade+'/'+c.estado)===fc)
+  );
+  const total=data.length;
+  const pages=Math.ceil(total/PER_PAGE)||1;
+  cliPage=Math.min(cliPage,pages);
+  const slice=data.slice((cliPage-1)*PER_PAGE,cliPage*PER_PAGE);
+  document.getElementById('cli-showing').textContent=`Mostrando ${slice.length} de ${total} clientes`;
+  document.getElementById('cli-count-lbl').textContent=clientes.length+' clientes cadastrados';
+  document.getElementById('cli-tbody').innerHTML=slice.map(c=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px">${avatar(c)}<div><strong>${c.nome}</strong><br><small style="color:var(--muted)">${c.email}</small></div></div></td>
+      <td>${c.cpf}</td><td>${c.tel}</td><td>${c.cidade}/${c.estado}</td>
+      <td><span class="bd ${c.contratos.includes('vencido')?'bd-warn':'bd-primary'}">${c.contratos}</span></td>
+      <td>${statusBadge(c.status)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-o btn-sm" onclick="verCliente(${c.id})" style="margin-right:4px">Ver</button>
+        <button class="btn-o btn-sm" onclick="editarCliente(${c.id})">Editar</button>
+      </td>
+    </tr>`).join('');
+  renderPag('cli-pagination', cliPage, pages, p=>{cliPage=p;renderClientes();});
+}
+function openModalCliente(id){
+  document.getElementById('modal-cli-title').textContent = id?'Editar Cliente':'Novo Cliente';
+  ['cli-nome','cli-cpf','cli-tel','cli-email','cli-cidade','cli-cep','cli-end','cli-rg','cli-prof','cli-obs'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('cli-status').value='Ativo';
+  document.getElementById('cli-estado').value='GO';
+  mkModal('modalCliente').show();
+}
+function editarCliente(id){
+  const c=clientes.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('modal-cli-title').textContent='Editar Cliente';
+  document.getElementById('cli-nome').value=c.nome;
+  document.getElementById('cli-cpf').value=c.cpf;
+  document.getElementById('cli-tel').value=c.tel;
+  document.getElementById('cli-email').value=c.email;
+  document.getElementById('cli-cidade').value=c.cidade;
+  document.getElementById('cli-estado').value=c.estado;
+  document.getElementById('cli-nasc').value=c.nasc;
+  document.getElementById('cli-prof').value=c.prof;
+  document.getElementById('cli-cep').value=c.cep;
+  document.getElementById('cli-end').value=c.end;
+  document.getElementById('cli-rg').value=c.rg;
+  document.getElementById('cli-status').value=c.status;
+  document.getElementById('cli-obs').value=c.obs;
+  mkModal('modalCliente').show();
+}
+function salvarCliente(){
+  const nome=document.getElementById('cli-nome').value.trim();
+  const cpf=document.getElementById('cli-cpf').value.trim();
+  const tel=document.getElementById('cli-tel').value.trim();
+  if(!nome||!cpf||!tel){Swal.fire({title:'Campos obrigatórios',text:'Preencha Nome, CPF e Telefone.',icon:'warning',confirmButtonColor:'#1a6b3a'});return;}
+  const cores=[['#dbeafe','#1d4ed8'],['#d1fae5','#065f46'],['#fce7f3','#9d174d'],['#fef3c7','#92400e'],['#ede9fe','#5b21b6'],['#fee2e2','#991b1b'],['#e0f2fe','#0369a1'],['#fdf4ff','#7e22ce']];
+  const [cor,cort]=cores[Math.floor(Math.random()*cores.length)];
+  const av=nome.split(' ').slice(0,2).map(p=>p[0]).join('').toUpperCase();
+  const cidade=document.getElementById('cli-cidade').value||'Goiânia';
+  const estado=document.getElementById('cli-estado').value;
+  const newC={
+    id:Date.now(),nome,cpf,tel,
+    email:document.getElementById('cli-email').value,
+    cidade,estado,
+    nasc:document.getElementById('cli-nasc').value,
+    prof:document.getElementById('cli-prof').value,
+    cep:document.getElementById('cli-cep').value,
+    end:document.getElementById('cli-end').value,
+    rg:document.getElementById('cli-rg').value,
+    status:document.getElementById('cli-status').value,
+    obs:document.getElementById('cli-obs').value,
+    contratos:'Nenhum',av,cor,cort
+  };
+  clientes.unshift(newC);
+  bootstrap.Modal.getInstance(document.getElementById('modalCliente')).hide();
+  renderClientes();
+  populateBoletoClientes();
+  populateVendaClientes();
+  populateOSClientes();
+  Swal.fire({title:'Cliente cadastrado!',text:`${nome} foi adicionado com sucesso.`,icon:'success',confirmButtonColor:'#1a6b3a',timer:2500,timerProgressBar:true});
+}
+function verCliente(id){
+  const c=clientes.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('ver-cli-body').innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+      <div class="av" style="width:56px;height:56px;font-size:1.2rem;background:${c.cor};color:${c.cort}">${c.av}</div>
+      <div><h5 style="margin:0">${c.nome}</h5><span class="bd ${c.status==='Ativo'?'bd-ok':c.status==='Inativo'?'bd-gray':'bd-warn'}">${c.status}</span></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-lbl">CPF</label><div style="font-weight:600">${c.cpf}</div></div>
+      <div class="col-md-6"><label class="form-lbl">RG</label><div style="font-weight:600">${c.rg||'—'}</div></div>
+      <div class="col-md-6"><label class="form-lbl">Telefone</label><div style="font-weight:600">${c.tel}</div></div>
+      <div class="col-md-6"><label class="form-lbl">E-mail</label><div style="font-weight:600">${c.email||'—'}</div></div>
+      <div class="col-md-6"><label class="form-lbl">Cidade / Estado</label><div style="font-weight:600">${c.cidade}/${c.estado}</div></div>
+      <div class="col-md-6"><label class="form-lbl">Profissão</label><div style="font-weight:600">${c.prof||'—'}</div></div>
+      <div class="col-md-6"><label class="form-lbl">CEP</label><div style="font-weight:600">${c.cep||'—'}</div></div>
+      <div class="col-md-6"><label class="form-lbl">Endereço</label><div style="font-weight:600">${c.end||'—'}</div></div>
+      <div class="col-md-6"><label class="form-lbl">Contratos</label><div style="font-weight:600">${c.contratos}</div></div>
+      <div class="col-12"><label class="form-lbl">Observações</label><div style="font-weight:600">${c.obs||'—'}</div></div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn-g" onclick="editarCliente(${c.id});bootstrap.Modal.getInstance(document.getElementById('modalVerCliente')).hide()"><span class="material-symbols-outlined ms">edit</span>Editar</button>
+      <button class="btn-o" onclick="Swal.fire({title:'Gerar boleto para ${c.nome.split(' ')[0]}?',icon:'question',showCancelButton:true,confirmButtonColor:'#1a6b3a',confirmButtonText:'Sim, gerar',cancelButtonText:'Cancelar'}).then(r=>{if(r.isConfirmed){bootstrap.Modal.getInstance(document.getElementById('modalVerCliente')).hide();setTimeout(()=>openGerarBoleto(${c.id}),400)}})"><span class="material-symbols-outlined ms">receipt_long</span>Gerar Boleto</button>
+    </div>`;
+  mkModal('modalVerCliente').show();
+}
+
+// ================================================================ ESTOQUE
+function filterEstoque(){estPage=1;renderEstoque();}
+function renderEstoque(){
+  const q=(document.getElementById('est-search').value||'').toLowerCase();
+  const fm=document.getElementById('est-filter-marca').value;
+  const fs=document.getElementById('est-filter-status').value;
+  let data=veiculos.filter(v=>
+    (!q||(v.placa+v.marca+v.modelo).toLowerCase().includes(q))&&
+    (!fm||v.marca===fm)&&
+    (!fs||v.status===fs)
+  );
+  const total=data.length;
+  const pages=Math.ceil(total/PER_PAGE)||1;
+  estPage=Math.min(estPage,pages);
+  const slice=data.slice((estPage-1)*PER_PAGE,estPage*PER_PAGE);
+  document.getElementById('est-showing').textContent=`Mostrando ${slice.length} de ${total} veículos`;
+  document.getElementById('est-count-lbl').textContent=veiculos.length+' veículos no estoque';
+  document.getElementById('est-tbody').innerHTML=slice.map(v=>`
+    <tr>
+      <td><strong>${v.placa}</strong></td>
+      <td>${v.marca} ${v.modelo}</td>
+      <td>${v.ano}</td>
+      <td>${Number(v.km).toLocaleString('pt-BR')} km</td>
+      <td>R$ ${fmtNum(v.custo)}</td>
+      <td><strong>R$ ${fmtNum(v.preco)}</strong></td>
+      <td>${statusBadge(v.status)}</td>
+      <td><button class="btn-o btn-sm" onclick="verVeiculo(${v.id})">Ver</button></td>
+    </tr>`).join('');
+  renderPag('est-pagination', estPage, pages, p=>{estPage=p;renderEstoque();});
+}
+function openModalVeiculo(){
+  ['vei-modelo','vei-placa','vei-chassi','vei-fornec','vei-obs'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('vei-km').value='0';
+  document.getElementById('vei-custo').value='';
+  document.getElementById('vei-preco').value='';
+  document.getElementById('vei-data').value=new Date().toISOString().split('T')[0];
+  mkModal('modalVeiculo').show();
+}
+function salvarVeiculo(){
+  const placa=document.getElementById('vei-placa').value.trim().toUpperCase();
+  const modelo=document.getElementById('vei-modelo').value.trim();
+  const custo=document.getElementById('vei-custo').value;
+  const preco=document.getElementById('vei-preco').value;
+  if(!placa||!modelo){Swal.fire({title:'Campos obrigatórios',text:'Preencha placa e modelo.',icon:'warning',confirmButtonColor:'#1a6b3a'});return;}
+  const marca=document.getElementById('vei-marca').value;
+  const ano=document.getElementById('vei-ano').value||new Date().getFullYear().toString();
+  const custN=parseFloat(custo.replace(/\./g,'').replace(',','.'))||0;
+  const preN=parseFloat(preco.replace(/\./g,'').replace(',','.'))||0;
+  const newV={
+    id:Date.now(),placa,marca,modelo:`${modelo}`,
+    ano:ano.includes('/')?ano:ano+'/'+ano,
+    km:parseInt(document.getElementById('vei-km').value)||0,
+    cor:document.getElementById('vei-cor').value,
+    motor:document.getElementById('vei-motor').value,
+    chassi:document.getElementById('vei-chassi').value.toUpperCase(),
+    custo:custN,preco:preN,
+    fornec:document.getElementById('vei-fornec').value,
+    entrada:document.getElementById('vei-data').value,
+    status:'Disponível',
+    obs:document.getElementById('vei-obs').value
+  };
+  veiculos.unshift(newV);
+  bootstrap.Modal.getInstance(document.getElementById('modalVeiculo')).hide();
+  renderEstoque();
+  populateVendaVeiculos();
+  Swal.fire({title:'Veículo cadastrado!',text:`${marca} ${modelo} (${placa}) adicionado ao estoque.`,icon:'success',confirmButtonColor:'#1a6b3a',timer:2500,timerProgressBar:true});
+}
+function verVeiculo(id){
+  const v=veiculos.find(x=>x.id===id);
+  if(!v) return;
+  const margem=v.custo>0?((v.preco-v.custo)/v.custo*100).toFixed(1):'—';
+  document.getElementById('ver-vei-body').innerHTML=`
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-lbl">Placa</label><div style="font-size:1.1rem;font-weight:800">${v.placa}</div></div>
+      <div class="col-md-6"><label class="form-lbl">Status</label>${statusBadge(v.status)}</div>
+      <div class="col-md-6"><label class="form-lbl">Marca / Modelo</label><div style="font-weight:700">${v.marca} ${v.modelo}</div></div>
+      <div class="col-md-6"><label class="form-lbl">Ano</label><div style="font-weight:600">${v.ano}</div></div>
+      <div class="col-md-6"><label class="form-lbl">Km Atual</label><div style="font-weight:600">${Number(v.km).toLocaleString('pt-BR')} km</div></div>
+      <div class="col-md-6"><label class="form-lbl">Cor</label><div style="font-weight:600">${v.cor||'—'}</div></div>
+      <div class="col-md-6"><label class="form-lbl">Motor</label><div style="font-weight:600">${v.motor||'—'}</div></div>
+      <div class="col-md-6"><label class="form-lbl">Chassi</label><div style="font-weight:600;font-family:monospace">${v.chassi||'—'}</div></div>
+      <div class="col-md-4"><label class="form-lbl">Custo Aquisição</label><div style="font-weight:700;color:var(--danger)">R$ ${fmtNum(v.custo)}</div></div>
+      <div class="col-md-4"><label class="form-lbl">Preço Venda</label><div style="font-weight:700;color:var(--primary)">R$ ${fmtNum(v.preco)}</div></div>
+      <div class="col-md-4"><label class="form-lbl">Margem</label><div style="font-weight:700;color:var(--success)">${margem}%</div></div>
+      <div class="col-12"><label class="form-lbl">Fornecedor</label><div style="font-weight:600">${v.fornec||'—'}</div></div>
+      <div class="col-12"><label class="form-lbl">Observações</label><div style="font-weight:600">${v.obs||'—'}</div></div>
+    </div>`;
+  mkModal('modalVerVeiculo').show();
+}
+
+// ================================================================ VENDAS
+function renderVendas(){
+  document.getElementById('vendas-tbody').innerHTML=vendas.map(v=>`
+    <tr>
+      <td>${v.data}</td><td>${v.cliente}</td><td>${v.veiculo}</td><td>${v.vendedor}</td>
+      <td>${pgmtBadge(v.pgto)}</td><td><strong>${v.valor}</strong></td><td>${statusBadge(v.status)}</td>
+    </tr>`).join('');
+}
+function toggleParcelas(){
+  const p=document.getElementById('vnd-pgto').value;
+  document.getElementById('parcelas-grp').style.display=(p==='Financiamento'||p==='Boleto')?'block':'none';
+}
+function populateVendaClientes(){
+  const sel=document.getElementById('vnd-cliente');
+  if(!sel) return;
+  sel.innerHTML='<option value="">— Selecione —</option>'+clientes.filter(c=>c.status!=='Inativo').map(c=>`<option>${c.nome}</option>`).join('');
+}
+function populateVendaVeiculos(){
+  const sel=document.getElementById('vnd-veiculo');
+  if(!sel) return;
+  sel.innerHTML='<option value="">— Selecione —</option>'+veiculos.filter(v=>v.status==='Disponível').map(v=>`<option>${v.marca} ${v.modelo} — ${v.placa}</option>`).join('');
+}
+function openModalVenda(){
+  populateVendaClientes();populateVendaVeiculos();
+  document.getElementById('vnd-data').value=new Date().toISOString().split('T')[0];
+  document.getElementById('vnd-valor').value='';
+  document.getElementById('parcelas-grp').style.display='none';
+  mkModal('modalVenda').show();
+}
+function salvarVenda(){
+  const cli=document.getElementById('vnd-cliente').value;
+  const vei=document.getElementById('vnd-veiculo').value;
+  const valor=document.getElementById('vnd-valor').value;
+  if(!cli||!vei||!valor){Swal.fire({title:'Campos obrigatórios',text:'Preencha cliente, veículo e valor.',icon:'warning',confirmButtonColor:'#1a6b3a'});return;}
+  const pgto=document.getElementById('vnd-pgto').value;
+  const data=document.getElementById('vnd-data').value.split('-').reverse().join('/');
+  const newV={data,cliente:cli,veiculo:vei.split('—')[0].trim(),vendedor:document.getElementById('vnd-vendedor').value,pgto,valor:'R$ '+valor,status:'Concluída'};
+  vendas.unshift(newV);
+  // mark vehicle sold
+  const placa=vei.split('—')[1]?.trim();
+  if(placa){const vObj=veiculos.find(v=>v.placa===placa);if(vObj)vObj.status='Vendido';}
+  bootstrap.Modal.getInstance(document.getElementById('modalVenda')).hide();
+  renderVendas();renderEstoque();
+  Swal.fire({title:'Venda registrada!',html:`<strong>${cli}</strong><br>${vei.split('—')[0].trim()} — ${valor}`,icon:'success',confirmButtonColor:'#1a6b3a',timer:3000,timerProgressBar:true});
+}
+
+// ================================================================ OS
+function renderOS(){
+  document.getElementById('os-abertas').textContent=os_list.filter(o=>o.status!=='Concluída').length;
+  document.getElementById('os-count-lbl').textContent=os_list.filter(o=>o.status!=='Concluída').length+' O.S. abertas';
+  document.getElementById('os-tbody').innerHTML=os_list.map(o=>`
+    <tr>
+      <td><code>#${o.id}</code></td><td>${o.veiculo}</td><td>${o.cliente}</td><td>${o.mecanico}</td>
+      <td>${o.tipo}</td><td>${o.abertura}</td><td>${statusBadgeOS(o.status)}</td><td>${o.valor}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-o btn-sm" onclick="concluirOS('${o.id}')" ${o.status==='Concluída'?'disabled':''}>✓ Concluir</button>
+      </td>
+    </tr>`).join('');
+}
+function populateOSClientes(){
+  const sel=document.getElementById('os-cliente');
+  if(!sel) return;
+  sel.innerHTML='<option value="">— Selecione —</option>'+clientes.filter(c=>c.status!=='Inativo').map(c=>`<option>${c.nome}</option>`).join('');
+}
+function openModalOS(){populateOSClientes();document.getElementById('os-entrega').value='';mkModal('modalOS').show();}
+function salvarOS(){
+  const cli=document.getElementById('os-cliente').value;
+  const vei=document.getElementById('os-veiculo').value.trim();
+  const desc=document.getElementById('os-desc').value.trim();
+  if(!cli||!vei||!desc){Swal.fire({title:'Campos obrigatórios',text:'Preencha cliente, veículo e descrição.',icon:'warning',confirmButtonColor:'#1a6b3a'});return;}
+  const num='OS-'+(1041+os_list.length);
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  os_list.unshift({id:num,veiculo:vei,cliente:cli,mecanico:document.getElementById('os-mecanico').value,tipo:document.getElementById('os-tipo').value,abertura:hoje,status:document.getElementById('os-status').value,valor:'R$ '+(document.getElementById('os-valor').value||'0,00')});
+  bootstrap.Modal.getInstance(document.getElementById('modalOS')).hide();
+  renderOS();
+  Swal.fire({title:'O.S. aberta!',text:`Ordem #${num} criada com sucesso.`,icon:'success',confirmButtonColor:'#1a6b3a',timer:2500,timerProgressBar:true});
+}
+function concluirOS(id){
+  Swal.fire({title:'Concluir O.S.?',text:'Confirma a conclusão desta ordem de serviço?',icon:'question',showCancelButton:true,confirmButtonColor:'#1a6b3a',cancelButtonText:'Cancelar',confirmButtonText:'Confirmar'}).then(r=>{
+    if(r.isConfirmed){
+      const o=os_list.find(x=>x.id===id);
+      if(o) o.status='Concluída';
+      renderOS();
+      Swal.fire({title:'Concluída!',icon:'success',confirmButtonColor:'#1a6b3a',timer:1800,timerProgressBar:true});
+    }
+  });
+}
+
+// ================================================================ BOLETOS
+function filterBoletos(){bolPage=1;renderBoletos();}
+function renderBoletos(){
+  const q=(document.getElementById('bol-search').value||'').toLowerCase();
+  const fs=document.getElementById('bol-filter').value;
+  let data=boletos.filter(b=>
+    (!q||b.cliente.toLowerCase().includes(q)||String(b.id).includes(q))&&
+    (!fs||b.status===fs)
+  );
+  const total=data.length;
+  const pages=Math.ceil(total/PER_PAGE)||1;
+  bolPage=Math.min(bolPage,pages);
+  const slice=data.slice((bolPage-1)*PER_PAGE,bolPage*PER_PAGE);
+  document.getElementById('bol-showing').textContent=`Mostrando ${slice.length} de ${total} boletos`;
+  document.getElementById('bol-tbody').innerHTML=slice.map(b=>`
+    <tr>
+      <td><code>${String(b.id).padStart(8,'0')}</code></td>
+      <td>${b.cliente}</td><td>${b.parcela}</td><td>${b.venc}</td>
+      <td><strong>R$ ${b.valor}</strong></td>
+      <td>${statusBadge(b.status)}</td>
+      <td>${b.atraso>0?`<span style="color:var(--danger);font-weight:700">${b.atraso} dias</span>`:'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-o btn-sm" onclick="verBoleto(${b.id},'${b.cliente}','${b.cpf}','${b.cidade}','${b.venc}','${b.valor}')" style="margin-right:4px">Ver</button>
+        ${b.status!=='Pago'?`<button class="btn-o btn-sm" style="border-color:var(--success);color:var(--success)" onclick="marcarPago(${b.id})">Pago</button>`:''}
+      </td>
+    </tr>`).join('');
+  renderPag('bol-pagination', bolPage, pages, p=>{bolPage=p;renderBoletos();});
+}
+function marcarPago(id){
+  Swal.fire({title:'Confirmar recebimento?',icon:'question',showCancelButton:true,confirmButtonColor:'#1a6b3a',confirmButtonText:'Confirmar Pagamento',cancelButtonText:'Cancelar'}).then(r=>{
+    if(r.isConfirmed){const b=boletos.find(x=>x.id===id);if(b){b.status='Pago';b.atraso=0;}renderBoletos();Swal.fire({title:'Pagamento registrado!',icon:'success',confirmButtonColor:'#1a6b3a',timer:1800,timerProgressBar:true});}
+  });
+}
+function populateBoletoClientes(){
+  const sel=document.getElementById('bol-cliente');
+  if(!sel) return;
+  sel.innerHTML='<option value="">— Selecione o cliente —</option>'+clientes.filter(c=>c.status!=='Inativo').map(c=>`<option value="${c.nome}|${c.cpf}|${c.tel}|${c.cidade}/${c.estado}">${c.nome} — CPF: ${c.cpf}</option>`).join('');
+}
+function openGerarBoleto(cliId){
+  populateBoletoClientes();
+  document.getElementById('bol-form').style.display='block';
+  document.getElementById('bol-result').style.display='none';
+  document.getElementById('bol-valor').value='';
+  document.getElementById('bol-desc').value='Parcela 1/12 — Honda CB 500F 2024';
+  document.getElementById('bol-venc').value=new Date(Date.now()+30*86400000).toISOString().split('T')[0];
+  ['sd2','sd3','sd4'].forEach(id=>{const el=document.getElementById(id);el.className='step-dot wait';el.textContent=id[2];});
+  document.getElementById('si2').textContent='Selecione o cliente';
+  document.getElementById('si3').textContent='Aguardando...';
+  document.getElementById('si4').textContent='Aguardando...';
+  if(cliId){setTimeout(()=>{const sel=document.getElementById('bol-cliente');const opt=[...sel.options].find(o=>o.text.startsWith(clientes.find(c=>c.id===cliId)?.nome||''));if(opt)sel.value=opt.value;bolClienteChange();},100);}
+  mkModal('modalBoleto').show();
+}
+function bolClienteChange(){
+  const v=document.getElementById('bol-cliente').value;
+  const sd2=document.getElementById('sd2');
+  if(v){sd2.className='step-dot active';document.getElementById('si2').textContent=v.split('|')[0]+' selecionado';}
+  else{sd2.className='step-dot wait';document.getElementById('si2').textContent='Selecione o cliente';}
+}
+let boletoCounter=878;
+function registrarBoleto(){
+  const cliV=document.getElementById('bol-cliente').value;
+  const valor=document.getElementById('bol-valor').value;
+  const vencRaw=document.getElementById('bol-venc').value;
+  if(!cliV){Swal.fire({title:'Selecione o cliente',icon:'warning',confirmButtonColor:'#1a6b3a'});return;}
+  if(!valor){Swal.fire({title:'Informe o valor',icon:'warning',confirmButtonColor:'#1a6b3a'});return;}
+  if(!vencRaw){Swal.fire({title:'Informe o vencimento',icon:'warning',confirmButtonColor:'#1a6b3a'});return;}
+  const [nome,cpf,tel,cidade]=cliV.split('|');
+  const btn=document.getElementById('btn-registrar');
+  btn.disabled=true;
+  btn.innerHTML='<span class="material-symbols-outlined ms" style="animation:spin .8s linear infinite">sync</span>Registrando...';
+  // step 2 done
+  const done=(id,txt)=>{const el=document.getElementById('sd'+id);el.className='step-dot done';el.innerHTML='<span class="material-symbols-outlined ms" style="font-size:13px">check</span>';document.getElementById('si'+id).textContent=txt;document.getElementById('si'+id).style.color='var(--success)';};
+  const active=(id,txt)=>{const el=document.getElementById('sd'+id);el.className='step-dot active';el.textContent=id;document.getElementById('si'+id).textContent=txt;document.getElementById('si'+id).style.color='var(--primary)';};
+  setTimeout(()=>{done(2,nome);active(3,'Enviando para API Bradesco...');},300);
+  setTimeout(()=>{done(3,'Registrado no BACEN');active(4,'Gerando documento...');},2200);
+  setTimeout(()=>{
+    boletoCounter++;
+    done(4,'Boleto disponível');
+    const [y,m,d]=vencRaw.split('-');
+    const vencFmt=d+'/'+m+'/'+y;
+    const hoje=new Date().toLocaleDateString('pt-BR');
+    const protocolo='BRD-'+Date.now().toString().slice(-9);
+    document.getElementById('bol-protocolo').textContent=protocolo;
+    // mount boleto doc
+    const doc=buildBoletoHTML(boletoCounter,nome,cpf,cidade,vencFmt,valor,hoje,document.getElementById('bol-multa').value,document.getElementById('bol-desc').value);
+    document.getElementById('bol-doc-wrap').innerHTML=doc;
+    document.getElementById('bol-form').style.display='none';
+    document.getElementById('bol-result').style.display='block';
+    btn.disabled=false;
+    btn.innerHTML='<span class="material-symbols-outlined ms">cloud_upload</span>Registrar no Bradesco';
+    setTimeout(()=>{
+      const nn=boletoCounter,valorCents=Math.round(parseFloat(valor.replace(/\./g,'').replace(',','.'))*100);
+      const linha=linhaDigitavel(nn,valorCents);
+      const barN=codigoBarras(nn,valorCents);
+      drawBarcode('bc-new-'+nn,barN);
+      drawQR('qr-new-'+nn,linha);
+    },150);
+    // add to table
+    boletos.unshift({id:boletoCounter,cliente:nome,cpf,cidade,parcela:'1/12',venc:vencFmt,valor,status:'Pendente',atraso:0});
+    renderBoletos();
+  },3800);
+}
+window._currentBoletoCopiaLinha='';
+window._currentBoletoCopiaPix='';
+function copiarLinha(){if(navigator.clipboard&&_currentBoletoCopiaLinha)navigator.clipboard.writeText(_currentBoletoCopiaLinha);Swal.fire({title:'Copiado!',text:'Linha digitável copiada.',icon:'success',confirmButtonColor:'#1a6b3a',timer:2000,timerProgressBar:true});}
+function copiarPix(){if(navigator.clipboard&&_currentBoletoCopiaPix)navigator.clipboard.writeText(_currentBoletoCopiaPix);Swal.fire({title:'Copiado!',text:'Código PIX copiado.',icon:'success',confirmButtonColor:'#1a6b3a',timer:2000,timerProgressBar:true});}
+
+// ================================================================ VER BOLETO
+function verBoleto(id,nome,cpf,cidade,venc,valor){
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  const doc=buildBoletoHTML(id,nome,cpf,cidade,venc,valor,hoje,'3% após 1 dia','Referência contrato');
+  document.getElementById('ver-bol-wrap').innerHTML=doc;
+  mkModal('modalVerBoleto').show();
+  const valorCents=Math.round(parseFloat(valor.replace(/\./g,'').replace(',','.'))*100);
+  const linha=linhaDigitavel(id,valorCents);
+  const barN=codigoBarras(id,valorCents);
+  setTimeout(()=>{drawBarcode('bc-new-'+id,barN);drawQR('qr-new-'+id,linha);},300);
+}
+
+// ================================================================ CONTRATOS
+function renderContratos(){
+  document.getElementById('ct-tbody').innerHTML=contratos.map(c=>`
+    <tr>
+      <td><code>#${c.num}</code></td><td>${c.cliente}</td><td>${c.veiculo}</td>
+      <td>${c.parcelas}</td><td>${c.total}</td><td>${c.pago}</td>
+      <td><strong>${c.saldo}</strong></td><td>${statusBadge(c.status)}</td>
+    </tr>`).join('');
+}
+
+// ================================================================ BOLETO BUILD
+function linhaDigitavel(nn,cents){const n=String(nn).padStart(6,'0');const v=String(cents).padStart(10,'0');return`2379.${n}05 90000.000050 63020.30610 1 1414${v}`;}
+function codigoBarras(nn,cents){const n=String(nn).padStart(6,'0');const v=String(cents).padStart(10,'0');const raw=('23791141'+v+'002711900000000050'+n+'2030610').padEnd(44,'0').substring(0,44);return[raw.slice(0,4),raw.slice(4,8),raw.slice(8,12),raw.slice(12,16),raw.slice(16,20),raw.slice(20,24),raw.slice(24,28),raw.slice(28,32),raw.slice(32,36),raw.slice(36,40),raw.slice(40,44)].join(' ');}
+
+function buildBoletoHTML(nn,nome,cpf,cidade,venc,valor,emissao,multa,desc){
+  const valorNum=parseFloat(String(valor).replace(/\./g,'').replace(',','.'))||0;
+  const cents=Math.round(valorNum*100);
+  const linha=linhaDigitavel(nn,cents);
+  const barN=codigoBarras(nn,cents);
+  const nomeMaius=(nome||'').toUpperCase();
+  const end=('AV. BRASIL, 1452 — CENTRO — '+(cidade||'GOIÂNIA/GO')+' — CEP 74000-100').toUpperCase();
+  const uuid=`a1b2c3d4-${String(nn).padStart(4,'0')}-4cf2-97dc-7f2f67896244`;
+  const pix=`00020101021226910014BR.GOV.BCB.PIX2569qrpix.bradesco.com.br/qr/v2/cobv/${uuid}52040000530398654${String(cents).padStart(7,'0')}.005802BR5916MOTOFLOW MOTOS6015SAO PAULO62070503***6304ABCD`;
+  _currentBoletoCopiaLinha=linha;
+  _currentBoletoCopiaPix=pix;
+  const via=(num)=>`
+  <div class="blto" style="${num===2?'border-top:none':''}">
+    <div class="blto-hd">
+      <div class="blto-logo"><strong>Bradesco</strong><div class="stripe"></div></div>
+      <div class="blto-bank">237-2</div>
+      <div class="blto-via">${num===1?'RECIBO DO PAGADOR':'FICHA DE COMPENSAÇÃO'}</div>
+      <div class="blto-linha">${linha}</div>
+    </div>
+    <div class="blto-g1">
+      <div class="blto-cell"><div class="lbl">Beneficiário (Cedente)</div><div class="val">MOTOFLOW MOTOS LTDA</div><div style="font-size:.7rem;color:#555">CNPJ: 12.345.678/0001-99</div></div>
+      <div class="blto-cell"><div class="lbl">Emissão</div><div class="val">${emissao}</div></div>
+      <div class="blto-cell"><div class="lbl">Vencimento</div><div class="val">${venc}</div></div>
+      <div class="blto-cell" style="text-align:right"><div class="lbl">Valor do Documento</div><div class="val red">R$ ${valor}</div></div>
+    </div>
+    <div class="blto-g2">
+      <div class="blto-cell">
+        <div class="lbl">Sacado (Devedor)</div>
+        <div class="val" style="font-size:.9rem">${nomeMaius}</div>
+        <div style="font-size:.7rem;color:#555">Documento: ${cpf||'—'}</div>
+        <div style="font-size:.7rem;color:#555">${end}</div>
+      </div>
+      <div class="blto-cell">
+        <div class="lbl">Identificadores</div>
+        <div style="font-size:.74rem;margin-bottom:3px">Agência / Beneficiário: <strong>2711 / 203061</strong></div>
+        <div style="font-size:.74rem">Nosso Número: <strong>${nn}</strong></div>
+        <div style="font-size:.7rem;margin-top:4px;color:#666">Descrição: ${desc||'—'}</div>
+      </div>
+    </div>
+    <div class="blto-g3">
+      <div class="blto-cell">
+        <div class="lbl">Instruções de Pagamento</div>
+        <div class="val sm"><strong>NÃO ACEITE</strong> este documento após o vencimento sem consultar o beneficiário.</div>
+        <div class="val sm" style="color:#CC0000;margin-top:3px">Protesto automático em 30 dias úteis</div>
+      </div>
+      <div class="blto-cell">
+        <div class="lbl">Encargos após vencimento</div>
+        <div class="val sm"><strong>Multa:</strong> ${multa||'3% após 1 dia'}</div>
+        <div class="val sm"><strong>Juros:</strong> 1% ao mês</div>
+      </div>
+    </div>
+    ${num===1
+      ?`<div class="blto-cut">— — — — — — ✂ RECORTE AQUI — — — — — — — — — — — — — — — — — — — — —</div>`
+      :`<div class="blto-pix">
+          <div class="blto-cell">
+            <div class="lbl">PIX Copia e Cola</div>
+            <div style="font-size:.56rem;color:#333;word-break:break-all;line-height:1.5">${pix}</div>
+            <div style="font-size:.56rem;color:#999;margin-top:2px">Location: qrpix.bradesco.com.br/qr/v2/cobv/${uuid}</div>
+          </div>
+          <div class="blto-cell" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <div class="lbl">QR Code PIX</div>
+            <canvas id="qr-new-${nn}" width="78" height="78"></canvas>
+          </div>
+        </div>
+        <div class="blto-bars">
+          <div class="lbl">CÓDIGO DE BARRAS</div>
+          <canvas id="bc-new-${nn}" width="660" height="66" style="max-width:100%;display:block;margin:0 auto"></canvas>
+          <div style="font-size:.62rem;color:#333;margin-top:5px;letter-spacing:2px;font-family:'Courier New'">${barN}</div>
+        </div>`
+    }
+  </div>`;
+  return via(1)+via(2);
+}
+
+function drawBarcode(cid,code){
+  const c=document.getElementById(cid);if(!c)return;
+  const ctx=c.getContext('2d');const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  let seed=0;for(let i=0;i<code.length;i++)seed=(seed*31+code.charCodeAt(i))&0xFFFFFF;
+  const pat=[];let s=seed;
+  for(let i=0;i<130;i++){s=(s*1664525+1013904223)&0xFFFFFF;pat.push((s%3)+1);}
+  const tw=pat.reduce((a,b)=>a+b,0);const sc=(W-20)/tw;
+  let x=10;ctx.fillStyle='#000';
+  pat.forEach((w,i)=>{if(i%2===0)ctx.fillRect(x,4,w*sc,H-8);x+=w*sc;});
+}
+function drawQR(cid,text){
+  const c=document.getElementById(cid);if(!c)return;
+  const ctx=c.getContext('2d');const S=78,CELL=4,N=S/CELL;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,S,S);ctx.fillStyle='#000';
+  let seed=0;for(let i=0;i<text.length;i++)seed=(seed*31+text.charCodeAt(i))&0xFFFFFF;
+  for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){seed=(seed*1664525+1013904223)&0xFFFFFF;if(seed%3!==0)ctx.fillRect(cc*CELL,r*CELL,CELL,CELL);}
+  const f=(ox,oy)=>{ctx.fillStyle='#000';ctx.fillRect(ox,oy,28,28);ctx.fillStyle='#fff';ctx.fillRect(ox+4,oy+4,20,20);ctx.fillStyle='#000';ctx.fillRect(ox+8,oy+8,12,12);};
+  f(0,0);f(S-28,0);f(0,S-28);
+}
+
+// ================================================================ PAGINATION
+function renderPag(elId,cur,total,cb){
+  const el=document.getElementById(elId);if(!el)return;
+  if(total<=1){el.innerHTML='';return;}
+  let h='';
+  if(cur>1)h+=`<button class="pg-btn" onclick="(${cb})(${cur-1})">‹</button>`;
+  for(let i=1;i<=total;i++){
+    if(i===1||i===total||Math.abs(i-cur)<=1)h+=`<button class="pg-btn ${i===cur?'on':''}" onclick="(${cb})(${i})">${i}</button>`;
+    else if(Math.abs(i-cur)===2)h+=`<span style="padding:0 4px;color:var(--muted)">…</span>`;
+  }
+  if(cur<total)h+=`<button class="pg-btn" onclick="(${cb})(${cur+1})">›</button>`;
+  el.innerHTML=h;
+}
+
+// ================================================================ INIT
+document.addEventListener('DOMContentLoaded',()=>{
+  // Set default dates
+  const today=new Date().toISOString().split('T')[0];
+  const fields=['vei-data'];
+  fields.forEach(f=>{const el=document.getElementById(f);if(el)el.value=today;});
+  renderDashboard();
+  renderOS();
+  renderVendas();
+  renderContratos();
+  populateBoletoClientes();
+  populateVendaClientes();
+  populateVendaVeiculos();
+  populateOSClientes();
+  // Add spin style
+  const st=document.createElement('style');
+  st.textContent='@keyframes spin{to{transform:rotate(360deg)}}';
+  document.head.appendChild(st);
+});
+</script>
+</body>
+</html>
